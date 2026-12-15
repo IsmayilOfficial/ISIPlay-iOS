@@ -314,3 +314,23 @@
 .switcher-preview small{font-size:10px;font-weight:650}
 .switcher-hint{text-align:center;color:#ffffffa8;font-size:9px;margin:16px 0}
 .switcher-empty{padding:35px 10px;text-align:center;color:#ffffffad;font-size:11px}
+
+
+/* Face ID unlock animation — a visual-only simulator interaction. */
+.face-id-overlay{position:absolute;z-index:45;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(7,11,20,.58);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s;box-sizing:border-box}
+.face-id-overlay.visible{opacity:1;visibility:visible}
+.face-id-card{width:min(100%,250px);display:flex;flex-direction:column;align-items:center;gap:11px;padding:25px 18px 17px;border:1px solid #ffffff2b;border-radius:24px;background:linear-gradient(155deg,#283247ed,#111827f2);box-shadow:0 18px 55px #0008;color:#fff;text-align:center}
+.face-id-symbol{position:relative;width:76px;height:76px;display:grid;place-items:center;color:#8fbaff;margin-bottom:5px}
+.face-id-symbol svg{width:66px;height:66px;position:relative;z-index:1}
+.face-id-symbol i{position:absolute;inset:4px;border:1px solid #78aaff55;border-radius:22px;box-shadow:0 0 22px #478dff30}
+.face-id-scanning .face-id-symbol i{animation:face-id-pulse .8s ease-in-out infinite alternate}
+.face-id-scanning .face-id-symbol:after{content:"";position:absolute;z-index:2;left:8px;right:8px;top:50%;height:2px;background:#7bdcff;box-shadow:0 0 12px #62cfff;animation:face-id-scan 1s ease-in-out infinite alternate}
+.face-id-card strong{font-size:14px;font-weight:650}
+.face-id-card small{font-size:10px;color:#bdc8da}
+.face-id-cancel{margin-top:8px;border:1px solid #ffffff35;border-radius:14px;background:#ffffff12;color:#fff;padding:8px 23px;font:inherit;font-size:10px;cursor:pointer}
+.face-id-success .face-id-symbol{color:#68e2a0}
+.face-id-success .face-id-symbol i{border-color:#68e2a055;box-shadow:0 0 24px #4bd18c45}
+.face-id-success .face-id-cancel{display:none}
+@keyframes face-id-pulse{to{transform:scale(1.08);border-color:#82c8ff;box-shadow:0 0 30px #478dff75}}
+@keyframes face-id-scan{from{transform:translateY(-22px)}to{transform:translateY(22px)}}
+@media(prefers-reduced-motion:reduce){.face-id-overlay,.face-id-symbol i,.face-id-scanning .face-id-symbol:after{animation:none;transition:none}}
