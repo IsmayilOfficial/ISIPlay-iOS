@@ -1068,3 +1068,144 @@ function cancelFaceID() {
   const overlay = $("faceIDOverlay");
   if (overlay) overlay.classList.remove("visible", "face-id-scanning", "face-id-success");
 }
+
+
+/* ISIPlay iOS feature expansion: Lock Screen Studio, grouped alerts, assistant,
+   richer multitasking, Home Screen appearance, device utilities, and Store discovery. */
+(function initNextFeaturePack(){
+  const screen=$("screen");
+  if(!screen)return;
+  const lockTools=document.createElement("button");
+  lockTools.type="button";lockTools.className="lock-customize-button";lockTools.textContent="Customize";
+  $("lockScreen").appendChild(lockTools);
+  const lockStudio=document.createElement("section");
+  lockStudio.className="lock-studio hidden";
+  lockStudio.innerHTML='<div class="feature-sheet-head"><b>Lock Screen Studio</b><button type="button" data-lock-close>Done</button></div><p>Personalize your virtual iPhone Lock Screen.</p><label>Clock style<select data-lock-clock><option value="classic">Classic</option><option value="rounded">Rounded</option><option value="bold">Bold</option></select></label><label>Clock color<select data-lock-color><option value="white">White</option><option value="warm">Warm</option><option value="mint">Mint</option></select></label><label class="feature-check"><input type="checkbox" data-lock-date checked> Show date</label><label class="feature-check"><input type="checkbox" data-lock-shortcuts checked> Show quick actions</label><div class="feature-note">Lock Screen settings are saved in this browser.</div>';
+  screen.appendChild(lockStudio);
+  const lockTime=$("lockTime"),lockDate=$("lockDate"),lockBottom=$("lockScreen").querySelector(".lock-bottom");
+  function applyLockStudio(){
+    const clock=storage.get("lock-clock","classic"),color=storage.get("lock-color","white");
+    lockTime.classList.remove("lock-clock-rounded","lock-clock-bold");
+    if(clock==="rounded")lockTime.classList.add("lock-clock-rounded");
+    if(clock==="bold")lockTime.classList.add("lock-clock-bold");
+    $("lockScreen").dataset.clockColor=color;
+    lockDate.classList.toggle("hidden",storage.get("lock-date","1")!=="1");
+    lockBottom.classList.toggle("hidden",storage.get("lock-shortcuts","1")!=="1");
+  }
+  lockTools.addEventListener("click",()=>{lockStudio.classList.remove("hidden");lockStudio.querySelector("[data-lock-clock]").value=storage.get("lock-clock","classic");lockStudio.querySelector("[data-lock-color]").value=storage.get("lock-color","white");lockStudio.querySelector("[data-lock-date]").checked=storage.get("lock-date","1")==="1";lockStudio.querySelector("[data-lock-shortcuts]").checked=storage.get("lock-shortcuts","1")==="1";});
+  lockStudio.addEventListener("click",e=>{
+    if(e.target.closest("[data-lock-close]")){lockStudio.classList.add("hidden");return;}
+    if(e.target.matches("[data-lock-clock]"))storage.set("lock-clock",e.target.value);
+    if(e.target.matches("[data-lock-color]"))storage.set("lock-color",e.target.value);
+    if(e.target.matches("[data-lock-date]"))storage.set("lock-date",e.target.checked?"1":"0");
+    if(e.target.matches("[data-lock-shortcuts]"))storage.set("lock-shortcuts",e.target.checked?"1":"0");
+    applyLockStudio();
+  });
+  applyLockStudio();
+
+  /* A lightweight assistant with local commands; no external AI service or account data. */
+  appData.assistant={title:"Siri",html:""};
+  const assistantIcon=document.createElement("button");
+  assistantIcon.className="app-icon assistant-home-icon";assistantIcon.dataset.app="assistant";
+  assistantIcon.innerHTML='<span class="glyph assistant-glyph">✦</span><small>Siri</small>';
+  $("appGrid").appendChild(assistantIcon);
+  function renderAssistant(){
+    const content=$("appContent");
+    content.innerHTML='<div class="assistant-orb">✦</div><h2>How can I help?</h2><p class="assistant-disclaimer">ISIPlay Assistant · Local demo assistant</p><div class="assistant-suggestions"><button data-assist="Open Settings">Open Settings</button><button data-assist="Change wallpaper">Change wallpaper</button><button data-assist="What time is it?">What time is it?</button><button data-assist="Show recent apps">Show recent apps</button></div><div class="assistant-chat" aria-live="polite"></div><form class="assistant-form"><input name="prompt" maxlength="180" placeholder="Ask me something…" required><button>↑</button></form>';
+    const chat=content.querySelector(".assistant-chat");
+    function reply(prompt){
+      const q=prompt.toLowerCase();let answer="I can open simulator apps, show the time, and adjust a few local settings. Try “open Photos” or “change wallpaper”.";
+      if(q.includes("time"))answer="The current time is "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+".";
+      else if(q.includes("date"))answer="Today is "+new Date().toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
+      else if(q.includes("recent")||q.includes("switcher")){showAppSwitcher();answer="I opened the App Switcher for you.";}
+      else if(q.includes("wallpaper")){openApp("settings");setTimeout(()=>renderSettingsPage("display"),0);answer="I opened Display & Brightness so you can choose a wallpaper.";}
+      else if(q.startsWith("open ")){const wanted=q.slice(5).trim();const match=Object.keys(appData).find(key=>key===wanted||appData[key].title.toLowerCase()===wanted);if(match){openApp(match);answer="Opening "+appData[match].title+"."; }else answer="I couldn't find that simulator app.";}
+      else if(q.includes("brightness")){answer="You can adjust brightness in Settings → Display & Brightness.";}
+      chat.insertAdjacentHTML("beforeend",'<div class="assistant-user">'+escapeHTML(prompt)+'</div><div class="assistant-reply">'+escapeHTML(answer)+'</div>');
+      chat.scrollTop=chat.scrollHeight;
+    }
+    content.querySelector(".assistant-form").addEventListener("submit",e=>{e.preventDefault();const input=e.currentTarget.elements.prompt;const value=input.value.trim();if(value)reply(value);input.value="";});
+    content.querySelectorAll("[data-assist]").forEach(b=>b.addEventListener("click",()=>reply(b.dataset.assist)));
+  }
+  const beforeAssistantOpen=openApp;
+  openApp=function(name){beforeAssistantOpen(name);if(name==="assistant")renderAssistant();};
+
+  /* Group alerts by app and allow an alert to launch its related simulator app. */
+  const beforeNotificationRender=renderNotificationCenter;
+  renderNotificationCenter=function(){
+    const panel=$("notificationCenter"),items=getNotifications();
+    const groups=new Map();
+    items.forEach(item=>{const key=item.title||"Notification";if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item);});
+    panel.innerHTML='<div class="notification-head"><div><small>ISIPlay</small><h2>Notification Center</h2></div><button type="button" class="notification-close">Done</button></div><div class="notification-actions"><span>'+items.length+' recent</span><button type="button" class="notification-clear">Clear all</button></div>'+
+      (groups.size?[...groups.entries()].map(([title,list])=>'<section class="notification-group"><div class="notification-group-title"><b>'+escapeHTML(title)+'</b><span>'+list.length+'</span></div>'+list.map(item=>'<button type="button" class="notification-card notification-open" data-notification-app="'+(title.toLowerCase().includes("message")?"messages":title.toLowerCase().includes("calendar")?"calendar":"")+'"><span class="notification-app-icon">i</span><span><b>'+escapeHTML(item.title)+'</b><p>'+escapeHTML(item.body)+'</p><small>'+new Date(item.time).toLocaleString()+'</small></span></button>').join("")+'</section>').join(""):'<div class="notification-empty">No Notifications <p>New simulator activity will appear here.</p></div>');
+    panel.classList.remove("hidden");
+    panel.querySelector(".notification-close").addEventListener("click",()=>panel.classList.add("hidden"));
+    panel.querySelector(".notification-clear").addEventListener("click",()=>{storage.set("notifications","[]");updateLockNotifications();renderNotificationCenter();});
+    panel.querySelectorAll("[data-notification-app]").forEach(button=>button.addEventListener("click",()=>{const target=button.dataset.notificationApp;if(target){panel.classList.add("hidden");openApp(target);}}));
+  };
+
+  /* Home Screen appearance: icon scale, labels and a one-tap folder creator. */
+  const homeTools=document.createElement("div");
+  homeTools.className="home-appearance-tools";
+  homeTools.innerHTML='<button type="button" data-home-size="compact">Compact icons</button><button type="button" data-home-size="normal">Default icons</button><button type="button" data-home-folder>＋ New folder</button>';
+  $("homeScreen").appendChild(homeTools);
+  function applyHomeAppearance(){
+    $("homeScreen").dataset.iconSize=storage.get("home-icon-size","normal");
+    $("homeScreen").classList.toggle("hide-app-labels",storage.get("home-labels","1")!=="1");
+  }
+  homeTools.addEventListener("click",e=>{
+    const size=e.target.closest("[data-home-size]");if(size){storage.set("home-icon-size",size.dataset.homeSize);applyHomeAppearance();return;}
+    if(e.target.closest("[data-home-folder]")){
+      const name=prompt("Folder name","New Folder");if(!name||!name.trim())return;
+      const folder=document.createElement("button");folder.type="button";folder.className="app-icon home-folder";folder.dataset.folder=name.trim();
+      folder.innerHTML='<span class="glyph folder-glyph">▦</span><small>'+escapeHTML(name.trim())+'</small>';
+      folder.addEventListener("click",()=>simulatorToast("Folder “"+name.trim()+"” · add apps in Edit mode"));
+      $("appGrid").appendChild(folder);simulatorToast("Folder created");
+    }
+  });
+  applyHomeAppearance();
+
+  /* Expand Settings with useful device information and local utility controls. */
+  const beforeSettingsPage=renderSettingsPage;
+  renderSettingsPage=function(page){
+    beforeSettingsPage(page);
+    if(page!=="general")return;
+    const content=$("appContent");
+    const bytes=(()=>{let total=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("isiplay:"))total+=(localStorage.getItem(k)||"").length*2;}return total;})();
+    const mb=(bytes/1048576).toFixed(2);
+    const battery=storage.get("demo-battery","86");
+    content.insertAdjacentHTML("beforeend",'<h3 class="settings-heading">Battery</h3><div class="settings-row"><span>Battery level</span><b>'+battery+'%</b></div><label class="utility-range">Demo battery level<input type="range" min="5" max="100" value="'+battery+'" data-demo-battery></label><h3 class="settings-heading">Storage</h3><div class="settings-row"><span>Simulator data used</span><b>'+mb+' MB</b></div><p class="settings-footnote">Estimate of this simulator’s local browser data only.</p><h3 class="settings-heading">Interaction</h3><button type="button" class="settings-row" data-haptics><span>Haptic feedback</span><b>'+(storage.get("haptics","Off"))+'</b></button><button type="button" class="settings-row" data-labels><span>Home Screen labels</span><b>'+(storage.get("home-labels","1")==="1"?"On":"Off")+'</b></button>');
+    content.querySelector("[data-demo-battery]").addEventListener("input",e=>{storage.set("demo-battery",e.target.value);content.querySelector(".settings-row b").textContent=e.target.value+"%";});
+    content.querySelector("[data-haptics]").addEventListener("click",e=>{const next=storage.get("haptics","Off")==="On"?"Off":"On";storage.set("haptics",next);e.currentTarget.querySelector("b").textContent=next;simulatorToast("Haptic demo "+next);});
+    content.querySelector("[data-labels]").addEventListener("click",e=>{const next=storage.get("home-labels","1")==="1"?"0":"1";storage.set("home-labels",next);applyHomeAppearance();e.currentTarget.querySelector("b").textContent=next==="1"?"On":"Off";});
+  };
+
+  /* App Switcher controls for clearing recents and showing lightweight previews. */
+  const beforeSwitcherRender=renderAppSwitcher;
+  renderAppSwitcher=function(){
+    beforeSwitcherRender();
+    const panel=ensureAppSwitcher();
+    if(!panel.querySelector("[data-switcher-clear]")){
+      const clear=document.createElement("button");clear.type="button";clear.className="switcher-clear-all";clear.dataset.switcherClear="1";clear.textContent="Close all";
+      panel.querySelector(".switcher-top").appendChild(clear);
+      clear.addEventListener("click",()=>{recentSimulatorApps=[];storage.set("recent-apps","[]");if(currentApp)recentSimulatorApps=[currentApp];renderAppSwitcher();});
+    }
+  };
+
+  /* App Store discovery: searchable categories plus installable web app suggestions. */
+  const beforeStoreRender=renderAppStore;
+  renderAppStore=function(){
+    beforeStoreRender();
+    const content=$("appContent");
+    const discovery=document.createElement("section");discovery.className="store-discovery";
+    discovery.innerHTML='<h3 class="settings-heading">Discover mini-apps</h3><input class="store-search" type="search" placeholder="Search categories or ideas"><div class="store-categories"><button data-store-category="Productivity">Productivity</button><button data-store-category="Learning">Learning</button><button data-store-category="Tools">Tools</button><button data-store-category="Lifestyle">Lifestyle</button></div><div class="store-featured"></div><p class="settings-footnote">Suggestions are starter ideas, not verified third-party apps. Add only websites you trust.</p>';
+    content.insertBefore(discovery,content.querySelector(".miniapp-install"));
+    const ideas=[["Productivity","Task board","A personal task dashboard"],["Learning","Flashcards","A study and revision tool"],["Tools","Unit converter","A quick conversion utility"],["Lifestyle","Habit tracker","A daily habit journal"]];
+    const featured=discovery.querySelector(".store-featured");
+    const draw=(filter="")=>{const shown=ideas.filter(x=>x.join(" ").toLowerCase().includes(filter.toLowerCase()));featured.innerHTML=shown.map(x=>'<article class="store-idea"><span class="store-idea-icon">✦</span><span><b>'+x[1]+'</b><small>'+x[0]+' · '+x[2]+'</small></span><button type="button" data-store-idea="'+x[1]+'">Learn more</button></article>').join("")||'<p class="empty-state">No matching ideas.</p>';};
+    draw();
+    discovery.querySelector(".store-search").addEventListener("input",e=>draw(e.target.value));
+    discovery.querySelectorAll("[data-store-category]").forEach(b=>b.addEventListener("click",()=>{discovery.querySelector(".store-search").value=b.dataset.storeCategory;draw(b.dataset.storeCategory);}));
+    featured.addEventListener("click",e=>{const b=e.target.closest("[data-store-idea]");if(b)simulatorToast(b.dataset.storeIdea+" · add a trusted website below to install");});
+  };
+})();
