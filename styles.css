@@ -16,3 +16,13 @@
 .se-device .app-grid{row-gap:13px}
 .se-device .dock{height:60px;bottom:11px}
 @media(max-width:760px){.phone.se-device{transform:scale(.92);margin-bottom:-45px}}
+
+/* Wallpaper picker and Home Screen edit affordances. */
+.wallpaper-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 22px}
+.wallpaper-choice{height:88px;border:2px solid transparent;border-radius:13px;padding:7px;display:flex;align-items:flex-end;justify-content:flex-start;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff35}
+.wallpaper-choice span{font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 5px #000b}
+.wallpaper-choice.selected{border-color:#3478e5;outline:2px solid #3478e555}
+.settings-heading{font-size:12px;margin:18px 0 8px;color:#555b69}
+.settings-footnote{font-size:10px!important;color:#858995!important}
+.app-icon[draggable="true"]{touch-action:pan-y}
+.app-icon.dragging{opacity:.35;transform:scale(.92)}
