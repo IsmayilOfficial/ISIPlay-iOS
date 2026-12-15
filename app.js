@@ -1006,6 +1006,7 @@ function simulateFaceIDUnlock() {
     overlay.id = "faceIDOverlay";
     overlay.className = "face-id-overlay";
     overlay.innerHTML = '<div class="face-id-card" role="status" aria-live="polite"><div class="face-id-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 8H13a5 5 0 0 0-5 5v8M43 8h8a5 5 0 0 1 5 5v8M8 43v8a5 5 0 0 0 5 5h8M56 43v8a5 5 0 0 1-5 5h-8M22 26v3m20-3v3M23 42c5 5 13 5 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><i></i></div><strong class="face-id-status">Looking for Face ID</strong><small>Keep your face in view</small><button type="button" class="face-id-cancel">Cancel</button></div>';
+    overlay.dataset.faceIdGraphic = overlay.querySelector(".face-id-symbol").innerHTML;
     screen.appendChild(overlay);
     overlay.querySelector(".face-id-cancel").addEventListener("click", cancelFaceID);
     const card = overlay.querySelector(".face-id-card");
@@ -1040,6 +1041,8 @@ function simulateFaceIDUnlock() {
     }));
     overlay._resetPasscode = resetPasscode;
   }
+  const faceSymbol = overlay.querySelector(".face-id-symbol");
+  if (faceSymbol && overlay.dataset.faceIdGraphic) faceSymbol.innerHTML = overlay.dataset.faceIdGraphic;
   overlay.classList.remove("face-id-success", "face-id-passcode-mode");
   overlay.querySelector(".face-id-passcode-panel")?.classList.remove("accepted");
   overlay._resetPasscode?.();
