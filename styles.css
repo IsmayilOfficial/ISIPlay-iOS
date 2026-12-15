@@ -91,3 +91,75 @@
 .calendar-add{display:flex;gap:7px;margin-top:13px}
 .calendar-add input{min-width:0;flex:1;border:1px solid #d9dce4;border-radius:10px;padding:9px;color:#222;font:inherit}
 .calendar-add button{border:0;border-radius:10px;background:#3478e5;color:#fff;padding:0 13px}
+
+
+/* Weather, Music and expanded Settings app surfaces. */
+.screen{filter:brightness(var(--sim-brightness,1))}
+.weather-topline{display:flex;justify-content:space-between;align-items:center;color:#7c8290;font-size:9px;letter-spacing:1.5px;margin-bottom:13px}
+.weather-refresh{border:0;background:#e7eaf1;border-radius:12px;padding:7px 10px;color:#4b5364;font-size:10px}
+.weather-city-label{display:flex;align-items:center;justify-content:space-between;color:#777;font-size:10px}
+.weather-city{border:1px solid #dfe2e9;border-radius:9px;background:#fff;color:#303442;padding:7px;font:inherit}
+.weather-current{text-align:center;padding:22px 0 18px;background:linear-gradient(160deg,#dceaf7,#f7f8fb);border-radius:16px;margin-top:12px;color:#26354d}
+.weather-icon{font-size:48px;line-height:1.2}
+.weather-temperature{font-size:60px;font-weight:200;letter-spacing:-3px}
+.weather-current h2{font-size:18px;margin:0}
+.weather-current p{margin:5px 0;color:#596779}
+.weather-current small{color:#7a8491}
+.weather-details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.weather-details div{background:#fff;border-radius:11px;padding:11px}
+.weather-details small,.weather-details b{display:block}
+.weather-details small{font-size:8px;color:#8a8e98;margin-bottom:6px}
+.weather-details b{font-size:11px;color:#343744}
+.weather-section-title,.music-queue-title{font-size:10px;letter-spacing:1px;color:#777d8a;margin:17px 0 8px}
+.weather-forecast{background:#fff;border-radius:12px;padding:8px 10px}
+.weather-forecast div{display:grid;grid-template-columns:1fr 30px 35px;align-items:center;padding:7px 0;border-bottom:1px solid #eff0f3;font-size:10px;color:#535966}
+.weather-forecast div:last-child{border:0}
+.weather-forecast b{font-size:17px;text-align:center}
+.weather-forecast strong{text-align:right;color:#343744}
+.weather-demo-note,.music-demo-note{font-size:9px!important;text-align:center;margin-top:13px}
+.music-art{width:190px;max-width:78%;aspect-ratio:1;margin:15px auto 20px;border-radius:18px;display:grid;place-items:center;box-shadow:0 12px 25px #26354b30}
+.music-art span{font-size:72px;color:#ffffffdd;text-shadow:0 3px 12px #0004}
+.music-track-info{text-align:center;display:flex;flex-direction:column;gap:5px}
+.music-track-info b{font-size:15px;color:#292d38}
+.music-track-info small{font-size:10px;color:#858995}
+.music-progress{width:100%;margin:18px 0 0;accent-color:#3478e5}
+.music-times{display:flex;justify-content:space-between;font-size:9px;color:#888d98}
+.music-controls{display:flex;justify-content:space-between;align-items:center;margin:15px 0 18px}
+.music-controls button{border:0;background:transparent;color:#5b6473;font-size:18px;padding:7px;cursor:pointer}
+.music-controls button.selected{color:#3478e5}
+.music-controls .music-play{width:48px;height:48px;border-radius:50%;background:#3478e5;color:white;font-size:20px}
+.music-volume{display:flex;align-items:center;gap:8px;font-size:9px;color:#7c8290}
+.music-volume input{flex:1;accent-color:#3478e5}
+.music-queue{background:#fff;border-radius:12px;overflow:hidden}
+.music-queue button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-bottom:1px solid #eff0f3;background:transparent;text-align:left;color:#646b78;font-size:10px}
+.music-queue button.current{background:#edf3ff;color:#3478e5}
+.music-queue button>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}
+.music-queue button b{color:#343744;font-size:10px}
+.music-queue button small{font-size:8px;color:#8b909b}
+.settings-profile{display:flex;align-items:center;gap:12px;background:#fff;border-radius:13px;padding:12px;margin-bottom:16px}
+.settings-avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#4389e8,#8b6dc7);color:#fff;font-size:22px}
+.settings-profile b,.settings-profile small{display:block}
+.settings-profile b{font-size:12px;color:#303442}
+.settings-profile small{font-size:9px;color:#858995;margin-top:4px}
+.settings-switch{border:0;border-radius:15px;background:#e2e5eb;color:#555d6c;padding:6px 12px;font-size:10px;min-width:48px;cursor:pointer}
+.settings-switch[aria-pressed="true"]{background:#3478e5;color:#fff}
+.brightness-control{display:flex;align-items:center;gap:9px;background:#fff;border-radius:11px;padding:12px;font-size:13px;color:#737987}
+.brightness-control input{flex:1;min-width:0;accent-color:#3478e5}
+.brightness-control b{font-size:10px;color:#525968;min-width:30px}
+.settings-reset{width:100%;border:1px solid #e5caca;border-radius:10px;background:#fff7f7;color:#c34c4c;padding:11px;margin-top:17px;font-size:10px}
+.app-view.sim-dark{background:#171a22;color:#f1f3f8}
+.sim-dark .app-nav{border-color:#303542;color:#f1f3f8}
+.sim-dark .back-button,.sim-dark .close-button{color:#7eafff}
+.sim-dark .app-content{color:#f1f3f8}
+.sim-dark .app-content p,.sim-dark .settings-heading,.sim-dark .settings-footnote{color:#aab1c0!important}
+.sim-dark .settings-row,.sim-dark .settings-profile,.sim-dark .brightness-control,.sim-dark .weather-details div,.sim-dark .weather-forecast,.sim-dark .music-queue{background:#252a35;color:#e9edf5}
+.sim-dark .settings-profile b,.sim-dark .music-track-info b,.sim-dark .music-queue button b,.sim-dark .weather-details b,.sim-dark .weather-forecast strong{color:#e9edf5}
+.sim-dark .weather-current{background:linear-gradient(160deg,#29394f,#202633);color:#f1f3f8}
+.sim-dark .weather-current p,.sim-dark .weather-current small{color:#c0cad9}
+.sim-dark .music-queue button{border-color:#343a47;color:#c2c8d3}
+.sim-dark .music-queue button.current{background:#293d5c}
+.sim-dark .music-queue button.current b{color:#a9c8ff}
+.sim-dark .weather-city,.sim-dark .calendar-add input{background:#252a35;color:#f1f3f8;border-color:#414858}
+.sim-dark .weather-refresh,.sim-dark .settings-switch{background:#343c4b;color:#e6eaf2}
+.sim-dark .settings-switch[aria-pressed="true"]{background:#3478e5}
+.sim-dark .settings-reset{background:#382729;color:#ff9d9d;border-color:#684044}
