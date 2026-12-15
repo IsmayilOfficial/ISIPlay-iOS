@@ -796,3 +796,124 @@ renderCalendar=function(){
     });
   }
 })();
+
+
+// Dynamic Island: interactive demo for music and simulated calls.
+let islandExpanded = false;
+let islandCallState = "idle";
+let islandCallNumber = "Unknown caller";
+let islandCallSeconds = 0;
+let islandCallTimer = null;
+const dynamicIsland = document.querySelector(".dynamic-island");
+
+function islandEscape(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function islandMusicState() {
+  const index = Math.max(0, Math.min(musicTracks.length - 1, Number(storage.get("music-track", "0")) || 0));
+  return { track: musicTracks[index], playing: storage.get("music-playing", "0") === "1", index };
+}
+function syncDynamicIsland() {
+  if (!dynamicIsland) return;
+  const music = islandMusicState();
+  const hasMusic = music.playing;
+  dynamicIsland.classList.toggle("island-expanded", islandExpanded);
+  dynamicIsland.classList.toggle("island-playing", hasMusic);
+  dynamicIsland.classList.toggle("island-call", islandCallState !== "idle");
+  dynamicIsland.setAttribute("role", "button");
+  dynamicIsland.setAttribute("tabindex", "0");
+  dynamicIsland.setAttribute("aria-label", islandExpanded ? "Collapse Dynamic Island" : "Expand Dynamic Island");
+  if (islandCallState === "incoming") {
+    dynamicIsland.innerHTML = '<div class="island-compact"><span class="island-call-dot"></span><span>Incoming call</span></div>' +
+      (islandExpanded ? '<div class="island-expanded-content island-call-content"><div class="island-caller-avatar">☎</div><div class="island-call-copy"><b>' + islandEscape(islandCallNumber) + '</b><small>Incoming call · Demo</small></div><button type="button" data-island-action="decline" class="island-decline">×</button><button type="button" data-island-action="accept" class="island-accept">✓</button></div>' : '');
+  } else if (islandCallState === "active") {
+    const mins = String(Math.floor(islandCallSeconds / 60)).padStart(2, "0");
+    const secs = String(islandCallSeconds % 60).padStart(2, "0");
+    dynamicIsland.innerHTML = '<div class="island-compact"><span class="island-call-dot"></span><span>' + mins + ':' + secs + '</span></div>' +
+      (islandExpanded ? '<div class="island-expanded-content island-call-content"><div class="island-caller-avatar">☎</div><div class="island-call-copy"><b>' + islandEscape(islandCallNumber) + '</b><small>Call in progress</small></div><button type="button" data-island-action="end" class="island-decline island-end-call">End</button></div>' : '');
+  } else if (hasMusic) {
+    dynamicIsland.innerHTML = '<div class="island-compact island-music-compact"><span class="island-mini-art">♫</span><span class="island-equalizer"><i></i><i></i><i></i></span></div>' +
+      (islandExpanded ? '<div class="island-expanded-content island-music-content"><div class="island-track-art">♫</div><div class="island-track-copy"><b>' + islandEscape(music.track.title) + '</b><small>' + islandEscape(music.track.artist) + '</small></div><div class="island-music-actions"><button type="button" data-island-action="previous" aria-label="Previous track">|◀</button><button type="button" data-island-action="toggle-music" aria-label="Pause music">Ⅱ</button><button type="button" data-island-action="next" aria-label="Next track">▶|</button></div></div>' : '');
+  } else {
+    dynamicIsland.innerHTML = islandExpanded ? '<div class="island-expanded-content island-idle-content"><span>ISIPlay</span><small>Dynamic Island</small><button type="button" data-island-action="collapse" aria-label="Collapse">⌃</button></div>' : '';
+  }
+}
+function startIslandIncomingCall(number) {
+  if (islandCallTimer) clearInterval(islandCallTimer);
+  islandCallState = "incoming";
+  islandCallNumber = number || "Unknown caller";
+  islandCallSeconds = 0;
+  islandExpanded = true;
+  syncDynamicIsland();
+}
+function startIslandCall() {
+  islandCallState = "active";
+  islandCallSeconds = 0;
+  if (islandCallTimer) clearInterval(islandCallTimer);
+  islandCallTimer = setInterval(() => { islandCallSeconds++; syncDynamicIsland(); }, 1000);
+  syncDynamicIsland();
+}
+function endIslandCall() {
+  if (islandCallTimer) clearInterval(islandCallTimer);
+  islandCallTimer = null;
+  islandCallState = "idle";
+  islandExpanded = false;
+  syncDynamicIsland();
+}
+if (dynamicIsland) {
+  dynamicIsland.addEventListener("click", event => {
+    const action = event.target.closest("[data-island-action]")?.dataset.islandAction;
+    if (action === "accept") { startIslandCall(); return; }
+    if (action === "decline" || action === "end") { endIslandCall(); return; }
+    if (action === "collapse") { islandExpanded = false; syncDynamicIsland(); return; }
+    if (action === "toggle-music") {
+      const next = storage.get("music-playing", "0") !== "1";
+      storage.set("music-playing", next ? "1" : "0");
+      if (next && typeof musicTick !== "undefined" && !musicTick) {
+        // The Music app owns its playback timer; the island remains a visual demo controller.
+      }
+      syncDynamicIsland();
+      return;
+    }
+    if (action === "next" || action === "previous") {
+      const current = islandMusicState();
+      const nextIndex = (current.index + (action === "next" ? 1 : -1) + musicTracks.length) % musicTracks.length;
+      storage.set("music-track", String(nextIndex));
+      storage.set("music-time", "0");
+      storage.set("music-playing", "1");
+      syncDynamicIsland();
+      return;
+    }
+    if (!event.target.closest("button")) { islandExpanded = !islandExpanded; syncDynamicIsland(); }
+  });
+  dynamicIsland.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      if (event.target === dynamicIsland) { event.preventDefault(); islandExpanded = !islandExpanded; syncDynamicIsland(); }
+    }
+  });
+}
+const previousRenderPhoneForIsland = renderPhone;
+renderPhone = function() {
+  previousRenderPhoneForIsland();
+  const content = $("appContent");
+  const incoming = document.createElement("button");
+  incoming.type = "button";
+  incoming.className = "simulate-incoming-call";
+  incoming.textContent = "Simulate incoming call";
+  incoming.addEventListener("click", () => startIslandIncomingCall("ISIPlay Demo"));
+  content.querySelector(".dial-actions")?.after(incoming);
+  const callButton = content.querySelector(".dial-call");
+  if (callButton) {
+    callButton.addEventListener("click", () => {
+      const number = content.querySelector(".dial-display")?.textContent;
+      if (number && number !== "Enter a number") {
+        startIslandIncomingCall(number);
+        simulatorToast("Simulated call request · Use Dynamic Island to answer");
+      }
+    });
+  }
+};
+setInterval(() => {
+  if (dynamicIsland && islandCallState === "idle") syncDynamicIsland();
+}, 1000);
+syncDynamicIsland();
