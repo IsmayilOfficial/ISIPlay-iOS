@@ -4,6 +4,15 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 
 ## Current prototype
 
+- First-run setup assistant for device profile, interface version, region and wallpaper.
+- Smooth app open/close transitions with reduced-motion preference support.
+- Simulated battery system with charging, Low Power Mode and adjustable battery level.
+- Maps app with OpenStreetMap display, place search, browser geolocation permission and route handoff.
+- Enhanced Messages with contact switching, saved threads, simulated replies, attachment selection and mock video calls.
+- Widget Gallery for adding/removing Weather, Calendar, Battery and Clock widgets and choosing widget size.
+- Mini App Studio for creating local HTML mini-apps, installed and launched in an isolated sandboxed iframe.
+- Expanded Control Center with Low Power, Rotation Lock and Screen Recording demo controls plus brightness, volume and charging.
+
 - Responsive virtual iPhone frame and browser workspace.
 - Lock screen with live clock, swipe-to-unlock, and a simulated Face ID recognition animation and passcode fallback (no camera access; passcode is demo-only).
 - Home screen with widgets, app icons, and dock.
