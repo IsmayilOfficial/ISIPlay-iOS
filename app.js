@@ -18,7 +18,7 @@ function showHome(){locked=false;lock.classList.add("hidden");home.classList.rem
 function showLock(){locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
 function openApp(name){const data=appData[name];if(!data)return;showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;}
 function toggleCC(){if(locked)return;cc.classList.toggle("hidden");$("screenState").textContent=cc.classList.contains("hidden")?(currentApp||"Home"):"Control Center";}
-$("unlockBtn").addEventListener("click",showHome);$("homeIndicator").addEventListener("click",()=>currentApp?showHome():showLock());$("appBack").addEventListener("click",showHome);$("appClose").addEventListener("click",showHome);$("ccDone").addEventListener("click",()=>{cc.classList.add("hidden");$("screenState").textContent="Home";});
+$("unlockBtn").addEventListener("click",simulateFaceIDUnlock);$("homeIndicator").addEventListener("click",()=>currentApp?showHome():showLock());$("appBack").addEventListener("click",showHome);$("appClose").addEventListener("click",showHome);$("ccDone").addEventListener("click",()=>{cc.classList.add("hidden");$("screenState").textContent="Home";});
 $("appGrid").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});$("homeScreen").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});
 $("cameraShortcut").addEventListener("click",()=>{showHome();openApp("camera");});$("flashlightBtn").addEventListener("click",e=>e.currentTarget.style.background="#f6d76c");
 $("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("deviceCaption").textContent=e.target.selectedOptions[0].textContent;$("phone").classList.toggle("se-device",v==="iphone-se");$("simStatus").textContent="Device changed to "+e.target.selectedOptions[0].textContent;});
@@ -27,9 +27,9 @@ $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textCont
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
 let startY=0,touchStartedAt=0,mouseStartedAt=0;const screen=$("screen");
 screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;touchStartedAt=Date.now();},{passive:true});
-screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)showHome();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta< -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>45&&currentApp)showHome();},{passive:true});
+screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)simulateFaceIDUnlock();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta< -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>45&&currentApp)showHome();},{passive:true});
 screen.addEventListener("mousedown",e=>{startY=e.clientY;mouseStartedAt=Date.now();});
-screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)showHome();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>50&&currentApp)showHome();});
+screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)simulateFaceIDUnlock();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>50&&currentApp)showHome();});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
@@ -991,3 +991,44 @@ openApp = function(name) {
   openAppBeforeSwitcher(name);
   rememberSimulatorApp(name);
 };
+
+
+// Face ID-style unlock animation (visual simulation only; no camera access).
+let faceIDTimer = null;
+let faceIDScanning = false;
+function simulateFaceIDUnlock() {
+  if (!locked || faceIDScanning) return;
+  faceIDScanning = true;
+  const screen = $("screen");
+  let overlay = $("faceIDOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "faceIDOverlay";
+    overlay.className = "face-id-overlay";
+    overlay.innerHTML = '<div class="face-id-card" role="status" aria-live="polite"><div class="face-id-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 8H13a5 5 0 0 0-5 5v8M43 8h8a5 5 0 0 1 5 5v8M8 43v8a5 5 0 0 0 5 5h8M56 43v8a5 5 0 0 1-5 5h-8M22 26v3m20-3v3M23 42c5 5 13 5 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><i></i></div><strong class="face-id-status">Looking for Face ID</strong><small>Keep your face in view</small><button type="button" class="face-id-cancel">Cancel</button></div>';
+    screen.appendChild(overlay);
+    overlay.querySelector(".face-id-cancel").addEventListener("click", cancelFaceID);
+  }
+  overlay.classList.remove("face-id-success");
+  overlay.classList.add("visible", "face-id-scanning");
+  overlay.querySelector(".face-id-status").textContent = "Looking for Face ID";
+  clearTimeout(faceIDTimer);
+  faceIDTimer = setTimeout(() => {
+    if (!locked || !overlay.isConnected) return cancelFaceID();
+    overlay.classList.remove("face-id-scanning");
+    overlay.classList.add("face-id-success");
+    overlay.querySelector(".face-id-status").textContent = "Face ID recognized";
+    overlay.querySelector(".face-id-symbol").innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="m15 33 11 11 23-25" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    faceIDTimer = setTimeout(() => {
+      faceIDScanning = false;
+      overlay.classList.remove("visible", "face-id-success");
+      showHome();
+    }, 520);
+  }, 1250);
+}
+function cancelFaceID() {
+  clearTimeout(faceIDTimer);
+  faceIDScanning = false;
+  const overlay = $("faceIDOverlay");
+  if (overlay) overlay.classList.remove("visible", "face-id-scanning", "face-id-success");
+}
