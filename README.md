@@ -13,7 +13,7 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 - Generate portable share links for installed mini-apps; recipients can import them automatically or paste the link into the Marketplace.
 - Submit share links for community catalogue review through the public GitHub repository.
 - Shared HTML apps run in an isolated sandbox; external web apps remain subject to the destination site's embedding restrictions.
-- Supabase Creator Network adds optional hosted accounts, creator profiles, a shared catalogue, publishing, downloads and ratings after project setup.
+- Supabase Creator Network adds hosted accounts, editable creator profiles, a shared catalogue, publishing, ratings and a private Creator Hub for managing listings and viewing download/rating stats.
 
 ## Supabase Creator Network
 
@@ -25,7 +25,7 @@ The hosted community features require a Supabase project. To enable them:
 4. Open ISIPlay → App Store → Creator Network → Account and connect the project.
 5. Create an account, confirm your email if required, sign in, then publish a mini-app from the Publish tab.
 
-This integration includes email/password authentication, creator profiles, a shared public catalogue, publishing, download counts, and one rating per user per app. Supabase must be configured before these shared features become live. Moderation, abuse reporting, and production-scale asset storage remain future work.
+This integration includes email/password authentication, editable creator profiles, a shared public catalogue, publishing, download counts, one rating per user per app, and a Creator Hub to edit/unpublish/delete your own listings and view aggregate stats. Supabase must be configured before these shared features become live. Moderation, abuse reporting, and production-scale asset storage remain future work.
 
 ## Current prototype
 
