@@ -29,3 +29,48 @@ let startY=0;const screen=$("screen");screen.addEventListener("touchstart",e=>{s
 screen.addEventListener("mousedown",e=>{startY=e.clientY;});screen.addEventListener("mouseup",e=>{const delta=startY-e.clientY;if(delta>50&&locked)showHome();else if(delta>50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp)showHome();});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
+
+
+// Persistent simulator preferences and interactive demo controls.
+const storage = {
+  get(key, fallback) { try { return localStorage.getItem("isiplay:" + key) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem("isiplay:" + key, value); } catch {} }
+};
+const savedDevice = storage.get("device", "");
+const savedVersion = storage.get("version", "");
+if (savedDevice && [...$("deviceSelect").options].some(o => o.value === savedDevice)) $("deviceSelect").value = savedDevice;
+if (savedVersion && [...$("versionSelect").options].some(o => o.value === savedVersion)) $("versionSelect").value = savedVersion;
+$("deviceCaption").textContent = $("deviceSelect").selectedOptions[0].textContent;
+$("versionCaption").textContent = $("versionSelect").value;
+$("phone").classList.toggle("se-device", $("deviceSelect").value === "iphone-se");
+const originalOpenApp = openApp;
+openApp = function(name) {
+  originalOpenApp(name);
+  if (name === "notes") {
+    const note = $("appContent").querySelector(".note-paper");
+    if (note) {
+      note.textContent = storage.get("note", "Welcome to ISIPlay iOS!\n\nThis is your personal demo note. Tap here to edit.");
+      note.addEventListener("input", () => storage.set("note", note.innerText));
+    }
+  }
+  if (name === "settings") {
+    $("appContent").querySelectorAll(".settings-row").forEach(row => {
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.addEventListener("click", () => {
+        const status = row.querySelector("span");
+        if (!status) return;
+        const next = status.textContent.trim() === "On" ? "Off" : "On";
+        status.textContent = next;
+        row.setAttribute("aria-label", row.textContent.trim());
+      });
+    });
+  }
+};
+$("deviceSelect").addEventListener("change", e => storage.set("device", e.target.value));
+$("versionSelect").addEventListener("change", e => storage.set("version", e.target.value));
+document.querySelectorAll(".cc-tile").forEach((tile, index) => {
+  const key = "cc-" + index;
+  tile.classList.toggle("active", storage.get(key, tile.classList.contains("active") ? "1" : "0") === "1");
+  tile.addEventListener("click", () => storage.set(key, tile.classList.contains("active") ? "1" : "0"));
+});
