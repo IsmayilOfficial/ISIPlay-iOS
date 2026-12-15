@@ -1228,3 +1228,184 @@ function cancelFaceID() {
     featured.addEventListener("click",e=>{const b=e.target.closest("[data-store-idea]");if(b)simulatorToast(b.dataset.storeIdea+" · add a trusted website below to install");});
   };
 })();
+
+
+/* ISIPlay iOS 0.2 feature suite: motion, battery, maps, rich messages,
+   widgets, local mini-app authoring, Control Center and first-run setup. */
+(function installFeatureSuite(){
+  const screen=$("screen"),grid=$("appGrid");
+  if(!screen||!grid)return;
+  const safe=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const read=(key,fallback)=>storage.get(key,fallback);
+  const write=(key,value)=>storage.set(key,String(value));
+
+  /* 1. System-wide app transitions and gesture feedback. */
+  const baseOpenApp=openApp;
+  openApp=function(name){
+    baseOpenApp(name);
+    if(name==="maps")renderMaps();
+    if(name==="messages")renderRichMessages();
+    if(name==="battery")renderBattery();
+    app.classList.remove("app-entering");void app.offsetWidth;app.classList.add("app-entering");
+    setTimeout(()=>app.classList.remove("app-entering"),430);
+  };
+  const baseShowHome=showHome;
+  showHome=function(){app.classList.add("app-exiting");setTimeout(()=>app.classList.remove("app-exiting"),180);baseShowHome();};
+  const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduceMotion)document.documentElement.classList.add("reduce-motion");
+
+  /* 2. Simulated battery lifecycle: explicit demo state, not hardware telemetry. */
+  let batteryLevel=Math.max(1,Math.min(100,Number(read("demo-battery","86"))||86));
+  let charging=read("demo-charging","0")==="1";
+  let lowPower=read("demo-low-power","0")==="1";
+  function paintBattery(){
+    const fill=document.querySelector(".battery i");
+    if(fill)fill.style.width=batteryLevel+"%";
+    const icon=document.querySelector(".battery");
+    if(icon){icon.title="Demo battery "+batteryLevel+"%"+(charging?" · Charging":"");icon.setAttribute("aria-label",icon.title);}
+  }
+  function saveBattery(){write("demo-battery",batteryLevel);write("demo-charging",charging?"1":"0");write("demo-low-power",lowPower?"1":"0");paintBattery();}
+  paintBattery();
+  setInterval(()=>{if(!charging&&batteryLevel>1){batteryLevel=Math.max(1,batteryLevel-(lowPower?0.25:0.5));saveBattery();}},60000);
+  function renderBattery(){
+    $("appContent").innerHTML='<h2>Battery</h2><div class="battery-hero"><div class="battery-large"><span></span></div><strong>'+Math.round(batteryLevel)+'%</strong><small>'+(charging?"Charging":"Not Charging")+'</small></div><div class="settings-row"><span>Charging</span><button type="button" data-battery-charge>'+(charging?"On":"Off")+'</button></div><div class="settings-row"><span>Low Power Mode</span><button type="button" data-battery-low>'+(lowPower?"On":"Off")+'</button></div><label class="utility-range">Demo battery level<input type="range" min="1" max="100" value="'+batteryLevel+'" data-battery-range></label><p class="settings-footnote">Battery level and charging are simulated and do not report your computer or phone battery.</p>';
+    const content=$("appContent");
+    content.querySelector("[data-battery-charge]").addEventListener("click",e=>{charging=!charging;e.currentTarget.textContent=charging?"On":"Off";content.querySelector(".battery-hero small").textContent=charging?"Charging":"Not Charging";saveBattery();});
+    content.querySelector("[data-battery-low]").addEventListener("click",e=>{lowPower=!lowPower;e.currentTarget.textContent=lowPower?"On":"Off";saveBattery();});
+    content.querySelector("[data-battery-range]").addEventListener("input",e=>{batteryLevel=Number(e.target.value);content.querySelector(".battery-hero strong").textContent=batteryLevel+"%";saveBattery();});
+  }
+  appData.battery={title:"Battery",html:"<h2>Battery</h2>"};
+  const batteryIcon=document.createElement("button");batteryIcon.className="app-icon";batteryIcon.dataset.app="battery";batteryIcon.innerHTML='<span class="glyph green">ϟ</span><small>Battery</small>';grid.appendChild(batteryIcon);
+
+  /* 3. Maps: searchable OpenStreetMap embed with browser-approved geolocation. */
+  appData.maps={title:"Maps",html:"<h2>Maps</h2>"};
+  const mapsIcon=document.createElement("button");mapsIcon.className="app-icon";mapsIcon.dataset.app="maps";mapsIcon.innerHTML='<span class="glyph blue">⌖</span><small>Maps</small>';grid.appendChild(mapsIcon);
+  function mapFrame(lat=40.4093,lon=49.8671){
+    const delta=.055,bbox=[lon-delta,lat-delta,lon+delta,lat+delta].join("%2C");
+    return "https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+lat+"%2C"+lon;
+  }
+  function renderMaps(){
+    const content=$("appContent");
+    content.innerHTML='<h2>Maps</h2><form class="maps-search"><input name="place" placeholder="Search places or addresses" value="'+safe(read("maps-query","Baku"))+'" required><button>Search</button></form><div class="maps-canvas"><iframe title="Interactive OpenStreetMap" loading="lazy" referrerpolicy="no-referrer" src="'+mapFrame()+'"></iframe></div><div class="maps-actions"><button type="button" data-map-location>◎ Use my location</button><button type="button" data-map-route>↗ Plan a route</button></div><p class="settings-footnote">Map tiles and place search require an internet connection. Map data © OpenStreetMap contributors.</p>';
+    const form=content.querySelector(".maps-search"),frame=content.querySelector("iframe");
+    form.addEventListener("submit",e=>{e.preventDefault();const q=form.elements.place.value.trim();if(!q)return;write("maps-query",q);frame.src="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";});
+    content.querySelector("[data-map-location]").addEventListener("click",()=>{
+      if(!navigator.geolocation)return simulatorToast("Location is not available in this browser");
+      navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;frame.src=mapFrame(latitude,longitude);simulatorToast("Map centered on your shared location");},()=>simulatorToast("Location permission was not granted"),{enableHighAccuracy:false,timeout:10000});
+    });
+    content.querySelector("[data-map-route]").addEventListener("click",()=>{const q=form.elements.place.value.trim();window.open("https://www.openstreetmap.org/directions?to="+encodeURIComponent(q)," _blank","noopener");});
+  }
+
+  /* 4. Messages: contact switching, typing state, safe attachment demo and video-call mock. */
+  const contacts=[{id:"alex",name:"Alex",avatar:"A"},{id:"sam",name:"Sam",avatar:"S"},{id:"isi",name:"ISI Support",avatar:"i"}];
+  let activeContact=read("message-contact","alex");
+  function messageStore(){try{return JSON.parse(read("message-threads","{}"))||{};}catch{return {};}}
+  function renderRichMessages(){
+    const content=$("appContent"),threads=messageStore(),thread=threads[activeContact]||[];
+    content.innerHTML='<h2>Messages</h2><div class="message-contact-list">'+contacts.map(c=>'<button type="button" data-contact="'+c.id+'" class="'+(activeContact===c.id?"selected":"")+'"><i>'+c.avatar+'</i><span>'+c.name+'</span></button>').join("")+'</div><div class="message-toolbar"><b>'+contacts.find(c=>c.id===activeContact).name+'</b><button type="button" data-video-call>▣ FaceTime</button></div><div class="message-list">'+(thread.length?thread.map(m=>'<div class="message-thread"><small>'+(m.from==="you"?"You":" "+contacts.find(c=>c.id===activeContact).name)+' · '+new Date(m.time).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+'</small><div class="message-bubble '+(m.from==="you"?"":"message-incoming")+'">'+safe(m.text)+'</div></div>').join(""):'<p class="empty-state">Start a conversation with '+contacts.find(c=>c.id===activeContact).name+'.</p>')+'</div><div class="typing-indicator hidden">… typing</div><form class="message-compose"><button type="button" class="message-attach" aria-label="Attach file">＋</button><input name="message" maxlength="240" placeholder="iMessage" autocomplete="off" required><button type="submit">↑</button></form><input type="file" class="message-file" hidden accept="image/*,.pdf,.txt">';
+    content.querySelectorAll("[data-contact]").forEach(b=>b.addEventListener("click",()=>{activeContact=b.dataset.contact;write("message-contact",activeContact);renderRichMessages();}));
+    const list=content.querySelector(".message-list");
+    content.querySelector(".message-compose").addEventListener("submit",e=>{
+      e.preventDefault();const input=e.currentTarget.elements.message,value=input.value.trim();if(!value)return;
+      const all=messageStore();all[activeContact]=all[activeContact]||[];all[activeContact].push({text:value,from:"you",time:Date.now()});write("message-threads",JSON.stringify(all));
+      renderRichMessages();const indicator=content.querySelector(".typing-indicator");if(indicator){indicator.classList.remove("hidden");setTimeout(()=>{if(indicator.isConnected)indicator.classList.add("hidden");},1100);}
+      setTimeout(()=>{const latest=messageStore();latest[activeContact]=latest[activeContact]||[];latest[activeContact].push({text:"This is an automated simulator reply.",from:"them",time:Date.now()});write("message-threads",JSON.stringify(latest));if(currentApp==="messages")renderRichMessages();addSimulatorNotification("New message",contacts.find(c=>c.id===activeContact).name+" replied.");},1500);
+    });
+    const file=content.querySelector(".message-file");content.querySelector(".message-attach").addEventListener("click",()=>file.click());
+    file.addEventListener("change",()=>{if(file.files[0])simulatorToast("Attachment selected: "+file.files[0].name+" (demo only)");});
+    content.querySelector("[data-video-call]").addEventListener("click",showDemoVideoCall);
+  }
+  function showDemoVideoCall(){
+    let overlay=screen.querySelector(".demo-video-call");if(overlay)overlay.remove();
+    overlay=document.createElement("div");overlay.className="demo-video-call";
+    overlay.innerHTML='<div class="demo-video-avatar">◉</div><b>FaceTime · '+safe(contacts.find(c=>c.id===activeContact).name)+'</b><p>Simulated video call</p><button type="button">End Call</button>';
+    overlay.querySelector("button").addEventListener("click",()=>overlay.remove());screen.appendChild(overlay);
+  }
+
+  /* 5. Widget gallery: add/remove and size controls saved locally. */
+  const widgetButton=document.createElement("button");widgetButton.type="button";widgetButton.className="widget-gallery-launch";widgetButton.textContent="＋ Widgets";$("homeScreen").appendChild(widgetButton);
+  const widgetPanel=document.createElement("section");widgetPanel.className="widget-gallery hidden";
+  widgetPanel.innerHTML='<div class="feature-sheet-head"><b>Widget Gallery</b><button type="button" data-widget-close>Done</button></div><p>Choose widgets for your Home Screen.</p><div class="widget-gallery-list"></div>';
+  screen.appendChild(widgetPanel);
+  const widgetCatalog=[["weather","Weather","☀","Current city and conditions"],["calendar","Calendar","16","Upcoming events"],["battery","Battery","ϟ","Demo battery status"],["clock","Clock","◷","Live local time"]];
+  function savedWidgets(){try{return JSON.parse(read("widget-list",'["weather","calendar"]'))||[];}catch{return ["weather","calendar"];}}
+  function paintWidgets(){
+    const active=savedWidgets(),host=$("homeScreen").querySelector(".widgets");
+    host.innerHTML=widgetCatalog.filter(w=>active.includes(w[0])).map(w=>'<button type="button" class="widget '+w[0]+'-widget widget-tile" data-widget-open="'+w[0]+'"><span class="widget-kicker">'+w[1].toUpperCase()+'</span><strong>'+w[2]+'</strong><small>'+w[3]+'</small></button>').join("");
+    host.querySelectorAll("[data-widget-open]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.widgetOpen)));
+    host.classList.toggle("widgets-large",read("widget-size","normal")==="large");
+  }
+  function renderWidgetGallery(){
+    const active=savedWidgets(),host=widgetPanel.querySelector(".widget-gallery-list");
+    host.innerHTML=widgetCatalog.map(w=>'<label class="widget-option"><span><b>'+w[1]+'</b><small>'+w[3]+'</small></span><input type="checkbox" data-widget-toggle="'+w[0]+'" '+(active.includes(w[0])?"checked":"")+'></label>').join("")+'<div class="widget-size-controls"><span>Widget size</span><button type="button" data-widget-size="normal">Small</button><button type="button" data-widget-size="large">Large</button></div>';
+    host.querySelectorAll("[data-widget-toggle]").forEach(input=>input.addEventListener("change",()=>{let next=savedWidgets();next=input.checked?[...new Set([...next,input.dataset.widgetToggle])]:next.filter(x=>x!==input.dataset.widgetToggle);write("widget-list",JSON.stringify(next));paintWidgets();}));
+    host.querySelectorAll("[data-widget-size]").forEach(b=>b.addEventListener("click",()=>{write("widget-size",b.dataset.widgetSize);paintWidgets();}));
+  }
+  widgetButton.addEventListener("click",()=>{renderWidgetGallery();widgetPanel.classList.remove("hidden");});
+  widgetPanel.querySelector("[data-widget-close]").addEventListener("click",()=>widgetPanel.classList.add("hidden"));
+  paintWidgets();
+
+  /* 6. Mini App Developer Platform: create self-contained apps in a sandboxed iframe. */
+  const storeRender=renderAppStore;
+  renderAppStore=function(){
+    storeRender();
+    const content=$("appContent"),section=document.createElement("section");section.className="miniapp-developer";
+    section.innerHTML='<h3 class="settings-heading">Mini App Studio</h3><p>Create a small HTML app that runs locally inside the virtual iPhone.</p><form class="miniapp-builder"><label>App name<input name="name" maxlength="24" placeholder="My Mini App" required></label><label>App content<textarea name="body" maxlength="4000" rows="4" placeholder="Write a message, tool, or mini dashboard…" required></textarea></label><label>Accent color<input name="color" type="color" value="#6f70e8"></label><button type="submit">＋ Build & Install</button></form><p class="settings-footnote">Your code runs in a sandboxed iframe and is stored only in this browser. Do not paste secrets or untrusted code.</p>';
+    const install=content.querySelector(".miniapp-install");if(install)content.insertBefore(section,install);
+    section.querySelector("form").addEventListener("submit",e=>{
+      e.preventDefault();const name=e.currentTarget.elements.name.value.trim(),body=e.currentTarget.elements.body.value.trim(),color=e.currentTarget.elements.color.value;
+      if(!name||!body)return;
+      const id="mini-local-"+Date.now().toString(36),html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data:"><style>body{font:16px system-ui;padding:22px;color:#202333}h1{color:'+color+'}main{padding:18px;border-radius:16px;background:#f1f2fa;white-space:pre-wrap}</style><h1>'+safe(name)+'</h1><main>'+safe(body)+'</main><p>Created with ISIPlay Mini App Studio</p>';
+      const items=installedMiniApps();items.push({id,name,html,local:true});write("mini-apps",JSON.stringify(items));addMiniAppIcon({id,name});addSimulatorNotification("Mini-app created",name+" was added to your Home Screen.");renderAppStore();simulatorToast(name+" installed");
+    });
+  };
+  function openLocalMiniApp(item){
+    showHome();home.classList.add("hidden");app.classList.remove("hidden");currentApp=item.id;$("appTitle").textContent=item.name;$("screenState").textContent=item.name;
+    const content=$("appContent");content.innerHTML='<div class="miniapp-toolbar"><span>Local mini-app · sandboxed</span><button type="button" class="miniapp-reload">↻ Reload</button></div><iframe class="miniapp-frame" title="'+safe(item.name)+'" sandbox="" referrerpolicy="no-referrer"></iframe><p class="miniapp-warning">Runs locally in an isolated frame. No access to simulator storage or parent page.</p>';
+    const frame=content.querySelector("iframe");frame.srcdoc=item.html;content.querySelector(".miniapp-reload").addEventListener("click",()=>{frame.srcdoc=item.html;});applyAppTheme();
+  }
+  const miniOpen=openApp;
+  openApp=function(name){
+    if(String(name).startsWith("mini-local-")){const item=installedMiniApps().find(x=>x.id===name&&x.local);if(item){openLocalMiniApp(item);return;}}
+    miniOpen(name);
+  };
+  const existingOpenMini=openMiniApp;
+  openMiniApp=function(id){const item=installedMiniApps().find(x=>x.id===id);if(item&&item.local)return openLocalMiniApp(item);existingOpenMini(id);};
+
+  /* 7. Control Center: persistent extra toggles, brightness/volume controls. */
+  const ccGrid=cc.querySelector(".cc-grid");
+  [["low-power","ϟ","Low Power"],["rotation","↻","Rotation"],["recording","●","Recording"]].forEach(([key,glyph,label])=>{
+    const tile=document.createElement("button");tile.type="button";tile.className="cc-tile";tile.dataset.extraControl=key;tile.innerHTML=glyph+"<small>"+label+"</small>";ccGrid.appendChild(tile);
+    tile.classList.toggle("active",read("cc-extra-"+key,"Off")==="On");
+    tile.addEventListener("click",()=>{const next=read("cc-extra-"+key,"Off")==="On"?"Off":"On";write("cc-extra-"+key,next);tile.classList.toggle("active",next==="On");tile.querySelector("small").textContent=label+" · "+next;if(key==="low-power"){lowPower=next==="On";saveBattery();}if(key==="recording")simulatorToast(next==="On"?"Screen recording demo started":"Screen recording demo stopped");});
+  });
+  cc.querySelectorAll(".cc-slider").forEach((slider,index)=>{
+    const label=index===0?"Brightness":"Volume",key=index===0?"brightness":"media-volume";
+    const old=slider.querySelector("div");if(old)old.remove();
+    const input=document.createElement("input");input.type="range";input.min="0";input.max="100";input.value=read(key,index===0?"100":"65");input.setAttribute("aria-label",label);slider.appendChild(input);
+    input.addEventListener("input",()=>{write(key,input.value);if(index===0){$("screen").style.setProperty("--sim-brightness",String(Math.max(45,Number(input.value))/100));}else document.documentElement.style.setProperty("--sim-volume",input.value+"%");});
+  });
+  const charge=document.createElement("button");charge.type="button";charge.className="cc-done cc-charge";charge.textContent=charging?"Stop Charging":"Start Charging";cc.appendChild(charge);
+  charge.addEventListener("click",()=>{charging=!charging;charge.textContent=charging?"Stop Charging":"Start Charging";saveBattery();});
+  const ccClose=$("ccDone");ccClose.addEventListener("click",()=>{charge.textContent=charging?"Stop Charging":"Start Charging";});
+
+  /* 8. First-run setup assistant with saved device, interface, region and wallpaper. */
+  if(read("setup-complete","0")!=="1"){
+    const setup=document.createElement("div");setup.className="setup-assistant";setup.innerHTML='<div class="setup-card"><div class="setup-logo">i</div><p class="setup-kicker">WELCOME TO ISIPLAY</p><h2>Set up your virtual iPhone</h2><p>Choose a device profile and personalize your simulator.</p><label>Device<select name="device"><option value="iphone-16-pro">iPhone 16 Pro</option><option value="iphone-16">iPhone 16</option><option value="iphone-se">iPhone SE</option></select></label><label>Interface<select name="version"><option>iOS 18</option><option>iOS 17</option><option>iOS 16</option></select></label><label>Region<select name="region"><option value="Azerbaijan">Azerbaijan</option><option value="United States">United States</option><option value="United Kingdom">United Kingdom</option><option value="Japan">Japan</option></select></label><label>Wallpaper<select name="wallpaper"><option value="aurora">Aurora</option><option value="midnight">Midnight</option><option value="sunset">Sunset</option><option value="mint">Mint</option></select></label><button type="button" class="setup-finish">Continue</button><small>All settings can be changed later. This is a browser simulation.</small></div>';
+    screen.appendChild(setup);
+    setup.querySelector(".setup-finish").addEventListener("click",()=>{
+      const device=setup.querySelector('[name="device"]').value,version=setup.querySelector('[name="version"]').value,region=setup.querySelector('[name="region"]').value,wallpaper=setup.querySelector('[name="wallpaper"]').value;
+      $("deviceSelect").value=device;$("deviceSelect").dispatchEvent(new Event("change"));$("versionSelect").value=version;$("versionSelect").dispatchEvent(new Event("change"));
+      write("region",region);if(typeof applyWallpaper==="function")applyWallpaper(wallpaper);
+      write("setup-complete","1");setup.remove();simulatorToast("Your virtual iPhone is ready");
+    });
+  }
+
+  /* Add a real in-simulator shortcut to the setup and widget experiences. */
+  const baseSettings=renderSettingsPage;
+  renderSettingsPage=function(page){baseSettings(page);if(page!=="general")return;
+    const content=$("appContent");if(content.querySelector("[data-battery-open]"))return;
+    const section=document.createElement("button");section.type="button";section.className="settings-row";section.dataset.batteryOpen="1";section.innerHTML="<span>Battery</span><b>"+Math.round(batteryLevel)+"% · Demo</b>";section.addEventListener("click",()=>openApp("battery"));content.appendChild(section);
+    content.insertAdjacentHTML("beforeend",'<div class="settings-row"><span>Region</span><b>'+safe(read("region","Azerbaijan"))+'</b></div>');
+  };
+})();
