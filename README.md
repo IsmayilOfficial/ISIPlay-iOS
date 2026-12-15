@@ -13,6 +13,8 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 - Mini App Store for installing and removing HTTP/HTTPS web mini-apps, with restricted iframe sandboxing.
 - Four customizable wallpapers for the Lock Screen and Home Screen.
 - Drag-and-drop Home Screen icon rearrangement with saved order.
+- Home Screen edit mode with multiple pages, movable widgets, and saved layout.
+- Spotlight Search with app launching, keyboard shortcut (Ctrl/Cmd+K), and web search fallback.
 - Saved connectivity demo toggles and browser-local preferences.
 - Basic Progressive Web App manifest and offline asset cache.
 - Device profile selector (iPhone 16 Pro, iPhone 16, and iPhone SE).
@@ -49,8 +51,9 @@ You can also open `index.html` directly, although a local server is recommended.
 - [x] Add interactive Settings subpages for display, connectivity, general, privacy, and about.
 - [ ] Add functional mock app flows and persistent demo data.
 - [x] Add app installation for web-based mini-apps built specifically for this simulator.
-- [ ] Add configurable widgets and a full Home Screen edit mode.
-- [ ] Add accessibility and keyboard navigation.
+- [x] Add configurable widget visibility/order and Home Screen edit mode.
+- [x] Add Spotlight Search and keyboard shortcut.
+- [ ] Expand accessibility and keyboard navigation.
 - [ ] Add automated browser tests.
 - [ ] Evaluate optional hosting and deployment.
 
