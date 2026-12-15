@@ -115,3 +115,109 @@ grid.querySelectorAll(".app-icon").forEach(icon=>{
 
 // Register offline caching on HTTPS hosting and localhost.
 if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+// Functional mini-app interactions: messaging, phone keypad, Safari and clock.
+const baseOpenApp = openApp;
+function simulatorToast(message) {
+  let toast = $("appContent").querySelector(".sim-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.className = "sim-toast";
+    toast.setAttribute("role", "status");
+    $("appContent").appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add("visible");
+  clearTimeout(toast._hideTimer);
+  toast._hideTimer = setTimeout(() => toast.classList.remove("visible"), 2200);
+}
+function renderMessages() {
+  const content = $("appContent");
+  const saved = storage.get("messages", "");
+  let messages = [];
+  try { messages = JSON.parse(saved) || []; } catch {}
+  content.innerHTML = '<h2>Messages</h2><div class="message-list">' +
+    (messages.length ? messages.map(item => '<div class="message-thread"><small>You · ' + new Date(item.time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) + '</small><div class="message-bubble">' + item.text.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])) + '</div></div>').join("") : '<p class="empty-state">No conversations yet. Send yourself a demo message.</p>') +
+    '</div><form class="message-compose"><input name="message" maxlength="240" placeholder="iMessage" autocomplete="off" required><button type="submit" aria-label="Send message">↑</button></form>';
+  content.querySelector(".message-compose").addEventListener("submit", event => {
+    event.preventDefault();
+    const field = event.currentTarget.elements.message;
+    const text = field.value.trim();
+    if (!text) return;
+    messages.push({text, time:Date.now()});
+    storage.set("messages", JSON.stringify(messages.slice(-40)));
+    renderMessages();
+    const input = content.querySelector('input[name="message"]');
+    if (input) input.focus();
+  });
+}
+function renderPhone() {
+  const content = $("appContent");
+  content.innerHTML = '<h2>Phone</h2><div class="dial-display" aria-live="polite">Enter a number</div><div class="dial-pad">' +
+    ["1","2","3","4","5","6","7","8","9","*","0","#"].map(n => '<button class="dial" type="button" data-digit="' + n + '">' + n + '</button>').join("") +
+    '</div><div class="dial-actions"><button type="button" class="dial-clear">⌫</button><button type="button" class="dial-call">Call</button><button type="button" class="dial-clear-all">Clear</button></div>';
+  let number = "";
+  const display = content.querySelector(".dial-display");
+  content.querySelectorAll("[data-digit]").forEach(button => button.addEventListener("click", () => {
+    if (number.length < 18) number += button.dataset.digit;
+    display.textContent = number || "Enter a number";
+  }));
+  content.querySelector(".dial-clear").addEventListener("click", () => { number=number.slice(0,-1); display.textContent=number||"Enter a number"; });
+  content.querySelector(".dial-clear-all").addEventListener("click", () => { number=""; display.textContent="Enter a number"; });
+  content.querySelector(".dial-call").addEventListener("click", () => simulatorToast(number ? "Demo call to " + number : "Enter a number first"));
+}
+function renderSafari() {
+  const content = $("appContent");
+  content.innerHTML = '<h2>Safari</h2><form class="browser-search"><input name="address" type="text" placeholder="Search or enter website name" autocomplete="url" required><button type="submit">Go</button></form><div class="browser-home"><div class="browser-favorite">🌐<span>Example</span></div><div class="browser-favorite">🔎<span>Search</span></div></div><p>Web pages open in a new browser tab. This simulator does not embed the native Safari engine.</p>';
+  content.querySelector(".browser-search").addEventListener("submit", event => {
+    event.preventDefault();
+    let value = event.currentTarget.elements.address.value.trim();
+    if (!value) return;
+    const url = /^https?:\/\//i.test(value) ? value : (value.includes(".") && !value.includes(" ") ? "https://" + value : "https://www.google.com/search?q=" + encodeURIComponent(value));
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
+}
+function renderClock() {
+  const content = $("appContent");
+  content.innerHTML = '<h2>Clock</h2><div class="clock-live" id="clockLive"></div><div class="clock-date-live" id="clockDateLive"></div><div class="clock-tools"><button type="button" data-clock="stopwatch">Stopwatch</button><button type="button" data-clock="timer">Timer</button></div><div class="clock-tool-result" aria-live="polite">Choose a clock tool.</div>';
+  const tick = () => {
+    const now = new Date();
+    const time = content.querySelector("#clockLive");
+    const date = content.querySelector("#clockDateLive");
+    if (time) time.textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    if (date) date.textContent = now.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
+  };
+  tick();
+  const timer = setInterval(() => { if (!content.isConnected || currentApp !== "clock") return clearInterval(timer); tick(); }, 1000);
+  content.querySelectorAll("[data-clock]").forEach(button => button.addEventListener("click", () => {
+    const result = content.querySelector(".clock-tool-result");
+    if (button.dataset.clock === "stopwatch") {
+      let start = Date.now();
+      result.textContent = "Stopwatch running · 00:00";
+      const watch = setInterval(() => {
+        if (!content.isConnected || currentApp !== "clock") return clearInterval(watch);
+        const seconds = Math.floor((Date.now()-start)/1000);
+        result.textContent = "Stopwatch · " + String(Math.floor(seconds/60)).padStart(2,"0") + ":" + String(seconds%60).padStart(2,"0");
+      }, 250);
+    } else {
+      result.innerHTML = '<label>Minutes <input class="timer-minutes" type="number" min="1" max="99" value="1"></label><button type="button" class="timer-start">Start timer</button>';
+      result.querySelector(".timer-start").addEventListener("click", () => {
+        let seconds = Math.max(1, Math.min(99, Number(result.querySelector(".timer-minutes").value)||1))*60;
+        result.textContent = "Timer · 01:00";
+        const countdown = setInterval(() => {
+          if (!content.isConnected || currentApp !== "clock") return clearInterval(countdown);
+          seconds--;
+          result.textContent = seconds <= 0 ? "Timer finished!" : "Timer · " + String(Math.floor(seconds/60)).padStart(2,"0") + ":" + String(seconds%60).padStart(2,"0");
+          if (seconds <= 0) clearInterval(countdown);
+        },1000);
+      });
+    }
+  }));
+}
+openApp = function(name) {
+  baseOpenApp(name);
+  if (name === "messages") renderMessages();
+  if (name === "phone") renderPhone();
+  if (name === "safari") renderSafari();
+  if (name === "clock") renderClock();
+};
