@@ -25,8 +25,11 @@ $("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("device
 $("versionSelect").addEventListener("change",e=>{$("versionCaption").textContent=e.target.value;$("simStatus").textContent="Interface profile: "+e.target.value;});
 $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textContent="Simulator restarted";});
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
-let startY=0;const screen=$("screen");screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;},{passive:true});screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY;if(startY-end>45&&locked)showHome();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(end-startY>45&&currentApp)showHome();},{passive:true});
-screen.addEventListener("mousedown",e=>{startY=e.clientY;});screen.addEventListener("mouseup",e=>{const delta=startY-e.clientY;if(delta>50&&locked)showHome();else if(delta>50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp)showHome();});
+let startY=0,touchStartedAt=0,mouseStartedAt=0;const screen=$("screen");
+screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;touchStartedAt=Date.now();},{passive:true});
+screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)showHome();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta>45&&currentApp){if(held>420)showAppSwitcher();else showHome();}},{passive:true});
+screen.addEventListener("mousedown",e=>{startY=e.clientY;mouseStartedAt=Date.now();});
+screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)showHome();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta>50&&currentApp){if(held>420)showAppSwitcher();else showHome();}});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
@@ -918,3 +921,72 @@ setInterval(() => {
   if (dynamicIsland && islandCallState === "idle") syncDynamicIsland();
 }, 1000);
 syncDynamicIsland();
+
+
+// iOS-style App Switcher with recent apps and swipe-up-and-hold gesture.
+let appSwitcherPanel = null;
+let recentSimulatorApps = [];
+function loadRecentSimulatorApps() {
+  try { recentSimulatorApps = JSON.parse(storage.get("recent-apps", "[]")) || []; }
+  catch { recentSimulatorApps = []; }
+  recentSimulatorApps = recentSimulatorApps.filter(name => appData[name]).slice(0, 8);
+}
+function rememberSimulatorApp(name) {
+  if (!appData[name]) return;
+  recentSimulatorApps = [name, ...recentSimulatorApps.filter(item => item !== name)].slice(0, 8);
+  storage.set("recent-apps", JSON.stringify(recentSimulatorApps));
+}
+function ensureAppSwitcher() {
+  if (appSwitcherPanel) return appSwitcherPanel;
+  appSwitcherPanel = document.createElement("section");
+  appSwitcherPanel.className = "app-switcher hidden";
+  appSwitcherPanel.id = "appSwitcher";
+  appSwitcherPanel.setAttribute("aria-label", "App Switcher");
+  appSwitcherPanel.innerHTML = '<div class="switcher-top"><span>App Switcher</span><button type="button" data-switcher-action="close">Done</button></div><div class="switcher-cards"></div><p class="switcher-hint">Tap an app to return · Swipe up or close to dismiss</p>';
+  $("screen").appendChild(appSwitcherPanel);
+  appSwitcherPanel.addEventListener("click", event => {
+    const close = event.target.closest('[data-switcher-action="close"]');
+    if (close) { hideAppSwitcher(); return; }
+    const card = event.target.closest("[data-resume-app]");
+    if (card) { const name = card.dataset.resumeApp; hideAppSwitcher(); openApp(name); }
+    const remove = event.target.closest("[data-remove-app]");
+    if (remove) {
+      event.stopPropagation();
+      const name = remove.dataset.removeApp;
+      recentSimulatorApps = recentSimulatorApps.filter(item => item !== name);
+      storage.set("recent-apps", JSON.stringify(recentSimulatorApps));
+      renderAppSwitcher();
+    }
+  });
+  return appSwitcherPanel;
+}
+function renderAppSwitcher() {
+  const panel = ensureAppSwitcher(),list = [...new Set([currentApp,...recentSimulatorApps].filter(name=>name&&appData[name]))];
+  const cards = panel.querySelector(".switcher-cards");
+  cards.innerHTML = list.length ? list.map(name => {
+    const title = appData[name].title;
+    return '<button type="button" class="switcher-card" data-resume-app="'+name+'"><span class="switcher-card-top"><b>'+escapeHTML(title)+'</b><span data-remove-app="'+name+'" role="button" tabindex="0" aria-label="Close '+escapeHTML(title)+'">×</span></span><span class="switcher-preview"><i>'+escapeHTML(title.slice(0,1))+'</i><small>'+escapeHTML(title)+'</small></span></button>';
+  }).join("") : '<div class="switcher-empty">No recent apps</div>';
+}
+function showAppSwitcher() {
+  if (locked || !currentApp) return;
+  renderAppSwitcher();
+  app.classList.add("hidden");
+  home.classList.add("hidden");
+  cc.classList.add("hidden");
+  $("notificationCenter")?.classList.add("hidden");
+  ensureAppSwitcher().classList.remove("hidden");
+  $("screenState").textContent = "App Switcher";
+}
+function hideAppSwitcher() {
+  if (!appSwitcherPanel) return;
+  appSwitcherPanel.classList.add("hidden");
+  if (currentApp) { app.classList.remove("hidden"); $("screenState").textContent = appData[currentApp]?.title || "App"; }
+  else { home.classList.remove("hidden"); $("screenState").textContent = "Home"; }
+}
+loadRecentSimulatorApps();
+const openAppBeforeSwitcher = openApp;
+openApp = function(name) {
+  openAppBeforeSwitcher(name);
+  rememberSimulatorApp(name);
+};
