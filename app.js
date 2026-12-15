@@ -769,11 +769,11 @@ renderCalendar=function(){
       const appId=card.dataset.openApp;
       panel.classList.add("hidden");showHome();openApp(appId);
     };
-    panel.addEventListener("click",launchNotification,{once:true});
-    panel.addEventListener("keydown",event=>{
+    panel.onclick=launchNotification;
+    panel.onkeydown=event=>{
       if((event.key==="Enter"||event.key===" ")&&event.target.closest("[data-open-app]"))launchNotification(event);
-    });
-  };
+    };
+  }
 
   if(ccRoot){
     const sliders=[...ccRoot.querySelectorAll(".cc-slider")];
