@@ -1149,6 +1149,23 @@ function cancelFaceID() {
   homeTools.className="home-appearance-tools";
   homeTools.innerHTML='<button type="button" data-home-size="compact">Compact icons</button><button type="button" data-home-size="normal">Default icons</button><button type="button" data-home-folder>＋ New folder</button>';
   $("homeScreen").appendChild(homeTools);
+  function createHomeFolder(folder){
+    if($("appGrid").querySelector('[data-folder-id="'+folder.id+'"]'))return;
+    const button=document.createElement("button");button.type="button";button.className="app-icon home-folder";button.dataset.folderId=folder.id;
+    button.innerHTML='<span class="glyph folder-glyph">▦</span><small>'+escapeHTML(folder.name)+'</small>';
+    button.addEventListener("click",()=>{
+      let panel=screen.querySelector(".home-folder-panel");if(panel)panel.remove();
+      panel=document.createElement("section");panel.className="home-folder-panel";
+      panel.innerHTML='<div class="feature-sheet-head"><b>'+escapeHTML(folder.name)+'</b><button type="button" data-folder-close>Done</button></div><div class="home-folder-apps"></div>';
+      panel.querySelector("[data-folder-close]").addEventListener("click",()=>panel.remove());
+      const list=panel.querySelector(".home-folder-apps");
+      folder.apps.forEach(id=>{const data=appData[id];if(!data)return;const launch=document.createElement("button");launch.type="button";launch.textContent=data.title;launch.addEventListener("click",()=>{panel.remove();openApp(id);});list.appendChild(launch);});
+      if(!list.children.length)list.textContent="This folder is empty.";
+      screen.appendChild(panel);
+    });
+    $("appGrid").appendChild(button);
+  }
+  readSavedList("home-folders").forEach(createHomeFolder);
   function applyHomeAppearance(){
     $("homeScreen").dataset.iconSize=storage.get("home-icon-size","normal");
     $("homeScreen").classList.toggle("hide-app-labels",storage.get("home-labels","1")!=="1");
@@ -1157,10 +1174,12 @@ function cancelFaceID() {
     const size=e.target.closest("[data-home-size]");if(size){storage.set("home-icon-size",size.dataset.homeSize);applyHomeAppearance();return;}
     if(e.target.closest("[data-home-folder]")){
       const name=prompt("Folder name","New Folder");if(!name||!name.trim())return;
-      const folder=document.createElement("button");folder.type="button";folder.className="app-icon home-folder";folder.dataset.folder=name.trim();
-      folder.innerHTML='<span class="glyph folder-glyph">▦</span><small>'+escapeHTML(name.trim())+'</small>';
-      folder.addEventListener("click",()=>simulatorToast("Folder “"+name.trim()+"” · add apps in Edit mode"));
-      $("appGrid").appendChild(folder);simulatorToast("Folder created");
+      const available=[...$("appGrid").querySelectorAll(".app-icon[data-app]")].map(el=>el.dataset.app).filter(id=>id!=="assistant");
+      const picked=prompt("Add app IDs separated by commas (available: "+available.join(", ")+")","messages,photos");
+      const members=(picked||"").split(",").map(x=>x.trim()).filter(id=>available.includes(id));
+      const folder={id:"folder-"+Date.now().toString(36),name:name.trim(),apps:members};
+      const folders=readSavedList("home-folders");folders.push(folder);storage.set("home-folders",JSON.stringify(folders));
+      createHomeFolder(folder);simulatorToast("Folder created");
     }
   });
   applyHomeAppearance();
