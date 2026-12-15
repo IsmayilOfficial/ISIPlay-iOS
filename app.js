@@ -418,3 +418,87 @@ openApp=function(name){
 applyAppTheme();applyBrightness();syncControlCenter();
 
 document.querySelectorAll(".cc-tile").forEach(tile=>tile.addEventListener("click",()=>syncControlCenter()));
+
+
+// Notification Center: persistent local simulator notifications and a richer Lock Screen.
+function getNotifications(){return readSavedList("notifications");}
+function updateLockNotifications(){
+  const items=getNotifications(),notice=$("lockNotice");
+  if(notice)notice.textContent=items.length?(items.length+" recent notification"+(items.length===1?"":"s")+" · Tap to view"):"No notifications";
+  const trigger=$("notificationTrigger");
+  if(trigger){trigger.textContent=items.length?"● "+items.length:"●";trigger.setAttribute("aria-label",items.length+" notifications");}
+}
+function addSimulatorNotification(title,body){
+  const items=getNotifications();
+  items.unshift({id:Date.now()+Math.random(),title:String(title).slice(0,70),body:String(body).slice(0,180),time:Date.now(),read:false});
+  storage.set("notifications",JSON.stringify(items.slice(0,30)));
+  updateLockNotifications();
+}
+function renderNotificationCenter(){
+  const panel=$("notificationCenter"),items=getNotifications();
+  panel.innerHTML='<div class="notification-head"><div><small>ISIPlay</small><h2>Notification Center</h2></div><button type="button" class="notification-close">Done</button></div><div class="notification-actions"><span>'+items.length+' recent</span><button type="button" class="notification-clear">Clear all</button></div>'+(items.length?items.map(item=>'<article class="notification-card"><span class="notification-app-icon">i</span><div><b>'+escapeHTML(item.title)+'</b><p>'+escapeHTML(item.body)+'</p><small>'+new Date(item.time).toLocaleString()+'</small></div></article>').join(""):'<div class="notification-empty">No Notifications <p>New simulator activity will appear here.</p></div>');
+  panel.classList.remove("hidden");
+  panel.querySelector(".notification-close").addEventListener("click",()=>panel.classList.add("hidden"));
+  panel.querySelector(".notification-clear").addEventListener("click",()=>{storage.set("notifications","[]");updateLockNotifications();renderNotificationCenter();});
+}
+$("lockNotice")?.addEventListener("click",renderNotificationCenter);
+$("notificationTrigger")?.addEventListener("click",renderNotificationCenter);
+updateLockNotifications();
+
+// Mini App Store: install and launch web apps designed to run inside this simulator.
+function installedMiniApps(){return readSavedList("mini-apps");}
+function renderAppStore(){
+  const content=$("appContent"),apps=installedMiniApps();
+  content.innerHTML='<h2>Mini App Store</h2><p>Install lightweight web apps into this virtual iPhone. Only install sites you trust.</p><form class="miniapp-install"><label>App name<input name="name" maxlength="28" placeholder="e.g. My Dashboard" required></label><label>Website URL<input name="url" type="url" placeholder="https://example.com" required></label><button type="submit">＋ Install mini-app</button></form><h3 class="settings-heading">Installed Apps ('+apps.length+')</h3>'+(apps.length?'<div class="miniapp-list">'+apps.map(item=>'<div class="miniapp-row"><span class="miniapp-icon">'+escapeHTML(item.name.slice(0,1).toUpperCase())+'</span><span><b>'+escapeHTML(item.name)+'</b><small>'+escapeHTML(item.url)+'</small></span><button type="button" data-remove-miniapp="'+escapeHTML(item.id)+'" aria-label="Remove '+escapeHTML(item.name)+'">×</button></div>').join("")+'</div>':'<p class="empty-state">No mini-apps installed yet.</p>')+'<p class="settings-footnote">Mini-apps are websites shown in a restricted embedded frame. Some sites block embedding and may not load.</p>';
+  content.querySelector(".miniapp-install").addEventListener("submit",event=>{
+    event.preventDefault();
+    const name=event.currentTarget.elements.name.value.trim(),raw=event.currentTarget.elements.url.value.trim();
+    let url;try{url=new URL(raw);}catch{return simulatorToast("Enter a valid website URL");}
+    if(!["https:","http:"].includes(url.protocol))return simulatorToast("Only HTTP or HTTPS websites are supported");
+    const list=installedMiniApps();const id="mini-"+Date.now().toString(36);
+    list.push({id,name,url:url.href});storage.set("mini-apps",JSON.stringify(list));
+    addSimulatorNotification("Mini-app installed",name+" is ready on your Home Screen.");
+    addMiniAppIcon({id,name});renderAppStore();simulatorToast(name+" installed");
+  });
+  content.querySelectorAll("[data-remove-miniapp]").forEach(button=>button.addEventListener("click",()=>{
+    const id=button.dataset.removeMiniapp,list=installedMiniApps().filter(item=>item.id!==id);
+    storage.set("mini-apps",JSON.stringify(list));document.querySelector('[data-app="'+id+'"]')?.remove();renderAppStore();simulatorToast("Mini-app removed");
+  }));
+}
+function addMiniAppIcon(item){
+  if(document.querySelector('[data-app="'+item.id+'"]'))return;
+  const icon=document.createElement("button");icon.className="app-icon miniapp-home-icon";icon.dataset.app=item.id;
+  const glyph=document.createElement("span");glyph.className="glyph blue";glyph.textContent=item.name.slice(0,1).toUpperCase();
+  const label=document.createElement("small");label.textContent=item.name;
+  icon.append(glyph,label);$("appGrid").appendChild(icon);
+}
+function openMiniApp(id){
+  const item=installedMiniApps().find(app=>app.id===id);if(!item)return;
+  if(musicTick){clearInterval(musicTick);musicTick=null;}
+  showHome();home.classList.add("hidden");app.classList.remove("hidden");
+  $("appTitle").textContent=item.name;$("screenState").textContent=item.name;currentApp=id;
+  $("appContent").innerHTML='<div class="miniapp-toolbar"><span>Web mini-app · '+escapeHTML(new URL(item.url).hostname)+'</span><button type="button" class="miniapp-reload">↻ Reload</button></div><iframe class="miniapp-frame" title="'+escapeHTML(item.name)+'" src="'+escapeHTML(item.url)+'" sandbox="allow-forms allow-scripts" referrerpolicy="no-referrer"></iframe><p class="miniapp-warning">Restricted website view. External sign-in, pop-ups and some sites may not work.</p>';
+  $("appContent").querySelector(".miniapp-reload").addEventListener("click",()=>{const frame=$("appContent").querySelector("iframe");frame.src=item.url;});
+  applyAppTheme();
+}
+const openAppWithMiniApps=openApp;
+openApp=function(name){
+  if(name==="appstore"){openAppWithMiniApps(name);renderAppStore();return;}
+  if(String(name).startsWith("mini-")){openMiniApp(name);return;}
+  openAppWithMiniApps(name);
+};
+installedMiniApps().forEach(addMiniAppIcon);
+
+// Notifications are generated by simulated user actions, never sent to the device OS.
+const originalRenderMessagesForNotifications=renderMessages;
+renderMessages=function(){
+  originalRenderMessagesForNotifications();
+  const form=$("appContent").querySelector(".message-compose");
+  if(form)form.addEventListener("submit",()=>{const value=form.elements.message.value.trim();if(value)addSimulatorNotification("Messages","You sent: "+value);});
+};
+const originalRenderCalendarForNotifications=renderCalendar;
+renderCalendar=function(){
+  originalRenderCalendarForNotifications();
+  const form=$("appContent").querySelector(".calendar-add");
+  if(form)form.addEventListener("submit",()=>{const value=form.elements.event.value.trim();if(value)addSimulatorNotification("Calendar","Event added: "+value);});
+};
