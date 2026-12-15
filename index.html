@@ -31,11 +31,11 @@
         <div class="side-button left-one"></div><div class="side-button left-two"></div><div class="side-button right-one"></div>
         <div class="screen" id="screen">
           <div class="dynamic-island"></div>
-          <div class="statusbar"><span id="clock">9:41</span><span class="status-icons"><span>●●●</span><span>◔</span><span class="battery"><i></i></span></span></div>
+          <div class="statusbar"><span id="clock">9:41</span><button type="button" class="notification-trigger" id="notificationTrigger" aria-label="Open notifications">●</button><span class="status-icons"><span>●●●</span><span>◔</span><span class="battery"><i></i></span></span></div>
           <section class="lock-screen" id="lockScreen">
             <div class="lock-date" id="lockDate">Tuesday, December 16</div>
             <div class="lock-time" id="lockTime">9:41</div>
-            <div class="lock-notice">No older notifications</div>
+            <button type="button" class="lock-notice" id="lockNotice">No notifications</button>
             <div class="lock-bottom"><button id="flashlightBtn" aria-label="Flashlight">◉</button><button id="cameraShortcut" aria-label="Camera">◎</button></div>
             <button class="unlock-hint" id="unlockBtn">Swipe up to unlock</button>
           </section>
@@ -53,6 +53,7 @@
               <button class="app-icon" data-app="clock"><span class="glyph white">◷</span><small>Clock</small></button>
               <button class="app-icon" data-app="notes"><span class="glyph yellow">▤</span><small>Notes</small></button>
               <button class="app-icon" data-app="settings"><span class="glyph gray">⚙</span><small>Settings</small></button>
+              <button class="app-icon" data-app="appstore"><span class="glyph blue">＋</span><small>App Store</small></button>
               <button class="app-icon" data-app="safari"><span class="glyph white compass">◉</span><small>Safari</small></button>
               <button class="app-icon" data-app="phone"><span class="glyph green">⌕</span><small>Phone</small></button>
             </div>
@@ -67,6 +68,7 @@
               <button class="cc-tile active">✈<small>Airplane</small></button><button class="cc-tile active">◉<small>Wi-Fi</small></button><button class="cc-tile">◉<small>Bluetooth</small></button><button class="cc-tile">☾<small>Focus</small></button>
             </div><div class="cc-slider"><span>☼</span><div><i></i></div></div><div class="cc-slider"><span>♫</span><div><i></i></div></div><button class="cc-done" id="ccDone">Done</button>
           </section>
+          <section class="notification-center hidden" id="notificationCenter" aria-label="Notification Center"></section>
           <div class="home-indicator" id="homeIndicator" title="Go Home"></div>
         </div>
       </div>
