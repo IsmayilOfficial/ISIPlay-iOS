@@ -210,3 +210,31 @@
 .privacy-row b{font-size:11px}
 .privacy-row small{font-size:9px;line-height:1.4;color:#858b98}
 .sim-dark .privacy-row small{color:#aab1c0}
+
+
+/* Home Screen pages and edit mode */
+.home-screen{padding-top:52px}
+.home-edit-toolbar{height:27px;display:flex;align-items:center;justify-content:space-between;margin:0 3px 4px;color:#fff}
+.home-page-title{font-size:10px;font-weight:700;text-shadow:0 1px 4px #3338}
+.home-edit-toggle{border:1px solid #ffffff55;background:#ffffff28;color:#fff;border-radius:12px;padding:5px 11px;font-size:9px;cursor:pointer;backdrop-filter:blur(12px)}
+.home-screen .widgets{margin-top:7px}
+.app-grid{display:block;min-height:205px}
+.app-page{display:none;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:17px;align-content:start;min-height:205px}
+.app-page.active{display:grid}
+.home-page-nav{position:absolute;left:50%;bottom:91px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;height:19px}
+.home-page-nav>button{border:0;background:transparent;color:#fff;font-size:17px;padding:0 3px;opacity:.75}
+.home-page-nav>button:disabled{opacity:.18}
+.home-page-dots{display:flex;align-items:center;gap:5px}
+.home-page-dot{width:5px;height:5px;border:0;border-radius:50%;padding:0;background:#ffffff70}
+.home-page-dot.active{background:#fff;transform:scale(1.3)}
+.widget-edit-tools{display:none;align-items:center;justify-content:flex-end;gap:6px;margin:-18px 2px 10px;color:#fff;font-size:9px}
+.home-editing .widget-edit-tools{display:flex}
+.widget-edit-tools button{border:1px solid #ffffff60;border-radius:8px;background:#ffffff2c;color:#fff;padding:4px 8px;font-size:9px}
+.widgets-hidden{display:none!important}
+.home-icon-tools{display:none;position:absolute;top:-6px;right:1px;gap:2px}
+.home-editing .app-icon{position:relative;animation:home-wiggle .22s ease-in-out infinite alternate}
+.home-editing .home-icon-tools{display:flex}
+.home-icon-tools button{width:17px;height:17px;border:0;border-radius:50%;background:#fff;color:#3b4658;font-size:12px;line-height:14px;padding:0;box-shadow:0 1px 4px #0005}
+.home-editing .app-icon small{max-width:65px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes home-wiggle{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+@media(max-width:360px){.app-page{row-gap:12px}.home-page-nav{bottom:85px}}
