@@ -2,7 +2,7 @@
 
 A browser-based, interactive **virtual iPhone interface**. The current prototype recreates the look and basic interactions of an iPhone home screen; it is not Apple's iOS Simulator and does not run native IPA apps or Apple's private iOS frameworks.
 
-## Current prototype
+## Community Mini App Marketplace\n\n- Discover and install curated starter mini-apps by category.\n- Search the starter catalogue and add apps directly to the virtual iPhone Home Screen.\n- Generate portable share links for installed mini-apps; recipients can import them automatically or paste the link into the Marketplace.\n- Submit share links for community catalogue review through the public GitHub repository.\n- Shared HTML apps run in an isolated sandbox; external web apps remain subject to the destination site's embedding restrictions.\n- This is a client-side beta: share links carry the app package, while a central hosted marketplace feed and automated publishing backend are future infrastructure work.\n\n## Current prototype
 
 - First-run setup assistant for device profile, interface version, region and wallpaper.
 - Smooth app open/close transitions with reduced-motion preference support.
