@@ -371,23 +371,49 @@ function renderMusic(){
   }
 }
 function renderFullSettings(){
-  const content=$("appContent"),wallpaper=storage.get("wallpaper","aurora"),theme=storage.get("theme","light"),brightness=storage.get("brightness","100");
+  const content=$("appContent");
+  const wallpaper=storage.get("wallpaper","aurora"),theme=storage.get("theme","light"),brightness=storage.get("brightness","100");
   const names=[["aurora","Aurora"],["midnight","Midnight"],["sunset","Sunset"],["mint","Mint"]];
   const toggles=[["airplane","✈","Airplane Mode","Off"],["wifi","◉","Wi-Fi","On"],["bluetooth","ᛒ","Bluetooth","On"],["focus","☾","Focus","Off"]];
-  content.innerHTML='<h2>Settings</h2><div class="settings-profile"><div class="settings-avatar">i</div><div><b>ISIPlay Device</b><small>Virtual iPhone · Browser profile</small></div></div><h3 class="settings-heading">Appearance</h3><div class="settings-row"><span>Dark appearance</span><button type="button" class="settings-switch" data-setting="theme" aria-pressed="'+(theme==="dark")+'">'+(theme==="dark"?"On":"Off")+'</button></div><h3 class="settings-heading">Display & Brightness</h3><label class="brightness-control">☀ <input type="range" min="45" max="120" value="'+brightness+'" class="brightness-slider"> ☼ <b>'+brightness+'%</b></label><h3 class="settings-heading">Wallpaper</h3><div class="wallpaper-options">'+names.map(([key,label])=>'<button class="wallpaper-choice '+(wallpaper===key?"selected":"")+'" data-wallpaper="'+key+'" aria-pressed="'+(wallpaper===key)+'" style="background:'+wallpaperPresets[key]+'"><span>'+label+'</span></button>').join("")+'</div><h3 class="settings-heading">Connectivity</h3>'+toggles.map(([key,icon,label,def])=>'<button type="button" class="settings-row setting-toggle" data-setting="'+key+'"><span>'+icon+' '+label+'</span><span class="settings-switch" aria-pressed="'+(storage.get(key,def)==="On")+'">'+storage.get(key,def)+'</span></button>').join("")+'<h3 class="settings-heading">Device</h3><div class="settings-row"><span>Model</span><span>'+$("deviceSelect").selectedOptions[0].textContent+'</span></div><div class="settings-row"><span>Interface</span><span>'+$("versionSelect").value+'</span></div><button type="button" class="settings-reset">Reset simulator preferences</button><p class="settings-footnote">Your choices are saved in this browser on this device.</p>';
-  content.querySelectorAll("[data-wallpaper]").forEach(button=>button.addEventListener("click",()=>{applyWallpaper(button.dataset.wallpaper);renderFullSettings();}));
-  content.querySelectorAll("[data-setting]").forEach(button=>button.addEventListener("click",()=>{
-    const key=button.dataset.setting;
-    if(key==="theme"){const next=storage.get("theme","light")==="dark"?"light":"dark";storage.set("theme",next);applyAppTheme();renderFullSettings();return;}
-    const def=key==="wifi"||key==="bluetooth"?"On":"Off",next=storage.get(key,def)==="On"?"Off":"On";
-    storage.set(key,next);button.querySelector(".settings-switch").textContent=next;button.querySelector(".settings-switch").setAttribute("aria-pressed",String(next==="On"));syncControlCenter();
-  }));
-  content.querySelector(".brightness-slider").addEventListener("input",event=>{storage.set("brightness",event.target.value);applyBrightness();content.querySelector(".brightness-control b").textContent=event.target.value+"%";});
-  content.querySelector(".settings-reset").addEventListener("click",()=>{
-    ["wallpaper","theme","brightness","airplane","wifi","bluetooth","focus"].forEach(key=>{try{localStorage.removeItem("isiplay:"+key);}catch{}});
-    applyWallpaper("aurora");applyAppTheme();applyBrightness();syncControlCenter();renderFullSettings();simulatorToast("Preferences reset");
-  });
+  const row=(label,value,action)=>'<button type="button" class="settings-row settings-nav-row" data-settings-page="'+action+'"><span>'+label+'</span><span>'+value+' ›</span></button>';
+  content.innerHTML='<h2>Settings</h2><div class="settings-profile"><div class="settings-avatar">i</div><div><b>ISIPlay Device</b><small>Virtual iPhone · Browser profile</small></div></div>'+
+    '<h3 class="settings-heading">Preferences</h3>'+
+    row("Display & Brightness","Wallpaper, theme","display")+
+    row("Connectivity","Wi-Fi, Bluetooth","connectivity")+
+    row("General","Device and reset","general")+
+    row("Privacy & Security","Demo permissions","privacy")+
+    row("About","Version and limitations","about")+
+    '<p class="settings-footnote">Your choices are saved in this browser on this device.</p>';
+  content.querySelectorAll("[data-settings-page]").forEach(button=>button.addEventListener("click",()=>renderSettingsPage(button.dataset.settingsPage)));
 }
+function renderSettingsPage(page){
+  const content=$("appContent");
+  const heading=({display:"Display & Brightness",connectivity:"Connectivity",general:"General",privacy:"Privacy & Security",about:"About"})[page];
+  if(!heading)return renderFullSettings();
+  const back='<button type="button" class="settings-page-back">‹ Settings</button><h2>'+heading+'</h2>';
+  if(page==="display"){
+    const wallpaper=storage.get("wallpaper","aurora"),theme=storage.get("theme","light"),brightness=storage.get("brightness","100");
+    const names=[["aurora","Aurora"],["midnight","Midnight"],["sunset","Sunset"],["mint","Mint"]];
+    content.innerHTML=back+'<h3 class="settings-heading">Appearance</h3><div class="settings-row"><span>Dark appearance</span><button type="button" class="settings-switch" data-setting="theme" aria-pressed="'+(theme==="dark")+'">'+(theme==="dark"?"On":"Off")+'</button></div><h3 class="settings-heading">Brightness</h3><label class="brightness-control">☀ <input type="range" min="45" max="120" value="'+brightness+'" class="brightness-slider"> ☼ <b>'+brightness+'%</b></label><h3 class="settings-heading">Wallpaper</h3><div class="wallpaper-options">'+names.map(([key,label])=>'<button class="wallpaper-choice '+(wallpaper===key?"selected":"")+'" data-wallpaper="'+key+'" aria-pressed="'+(wallpaper===key)+'" style="background:'+wallpaperPresets[key]+'"><span>'+label+'</span></button>').join("")+'</div>';
+    content.querySelector("[data-setting]").addEventListener("click",()=>{const next=storage.get("theme","light")==="dark"?"light":"dark";storage.set("theme",next);applyAppTheme();renderSettingsPage("display");});
+    content.querySelectorAll("[data-wallpaper]").forEach(button=>button.addEventListener("click",()=>{applyWallpaper(button.dataset.wallpaper);renderSettingsPage("display");}));
+    content.querySelector(".brightness-slider").addEventListener("input",event=>{storage.set("brightness",event.target.value);applyBrightness();content.querySelector(".brightness-control b").textContent=event.target.value+"%";});
+  }else if(page==="connectivity"){
+    content.innerHTML=back+'<p>These switches change the simulator interface only. They do not control your computer network or radios.</p>'+toggles.map(([key,icon,label,def])=>'<button type="button" class="settings-row setting-toggle" data-setting="'+key+'"><span>'+icon+' '+label+'</span><span class="settings-switch" aria-pressed="'+(storage.get(key,def)==="On")+'">'+storage.get(key,def)+'</span></button>').join("");
+    content.querySelectorAll("[data-setting]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.setting,def=key==="wifi"||key==="bluetooth"?"On":"Off",next=storage.get(key,def)==="On"?"Off":"On";storage.set(key,next);button.querySelector(".settings-switch").textContent=next;button.querySelector(".settings-switch").setAttribute("aria-pressed",String(next==="On"));syncControlCenter();}));
+  }else if(page==="general"){
+    content.innerHTML=back+'<h3 class="settings-heading">Device</h3><div class="settings-row"><span>Model</span><span>'+$("deviceSelect").selectedOptions[0].textContent+'</span></div><div class="settings-row"><span>Interface profile</span><span>'+$("versionSelect").value+'</span></div><div class="settings-row"><span>Storage</span><span>Browser local storage</span></div><button type="button" class="settings-reset">Reset simulator preferences</button>';
+    content.querySelector(".settings-reset").addEventListener("click",()=>{if(!confirm("Reset simulator preferences on this browser?"))return;["device","version","wallpaper","theme","brightness","airplane","wifi","bluetooth","focus","icon-order"].forEach(key=>{try{localStorage.removeItem("isiplay:"+key);}catch{}});$("deviceSelect").value="iphone-16-pro";$("versionSelect").value="iOS 18";$("deviceCaption").textContent=$("deviceSelect").selectedOptions[0].textContent;$("versionCaption").textContent=$("versionSelect").value;$("phone").classList.remove("se-device");applyWallpaper("aurora");applyAppTheme();applyBrightness();syncControlCenter();renderSettingsPage("general");simulatorToast("Preferences reset");});
+  }else if(page==="privacy"){
+    const permissions=[["camera-demo","Camera demo","Allows the simulated Camera app to create sample images."],["notifications-demo","Simulator notifications","Allows local demo activity to appear in Notification Center."]];
+    content.innerHTML=back+'<p>Privacy controls below affect simulated features only. The browser may still ask for its own permissions separately.</p>'+permissions.map(([key,label,desc])=>'<div class="settings-row privacy-row"><span><b>'+label+'</b><small>'+desc+'</small></span><button type="button" class="settings-switch" data-setting="'+key+'" aria-pressed="'+(storage.get(key,"On")==="On")+'">'+storage.get(key,"On")+'</button></div>').join("");
+    content.querySelectorAll("[data-setting]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.setting,next=storage.get(key,"On")==="On"?"Off":"On";storage.set(key,next);button.textContent=next;button.setAttribute("aria-pressed",String(next==="On"));}));
+  }else{
+    content.innerHTML=back+'<div class="settings-profile"><div class="settings-avatar">i</div><div><b>ISIPlay iOS</b><small>Browser-based virtual iPhone</small></div></div><div class="settings-row"><span>Prototype version</span><span>0.2</span></div><div class="settings-row"><span>Runtime</span><span>Web browser</span></div><p>This project recreates selected iPhone interface patterns. It is not Apple iOS, cannot run native IPA apps, and does not access private iOS frameworks.</p><p class="settings-footnote">Made as an independent simulator project.</p>';
+  }
+  content.querySelector(".settings-page-back").addEventListener("click",renderFullSettings);
+}
+
 function applyAppTheme(){
   const dark=storage.get("theme","light")==="dark";
   $("appView").classList.toggle("sim-dark",dark);
