@@ -14,7 +14,7 @@ const appData={
  clock:{title:"Clock",html:`<h2>World Clock</h2><div class="settings-row">Baku <span id="liveClock">09:41</span></div><p>Alarm · Stopwatch · Timer</p>`},
  music:{title:"Music",html:`<div style="text-align:center;padding:55px 0"><div style="font-size:65px">♫</div><h2>Music</h2><p>Nothing playing</p><button class="settings-row" style="border:0;width:100%;justify-content:center">▶ Play sample</button></div>`}
 };
-function showHome(){locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
+function showHome(){locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
 function showLock(){locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
 function openApp(name){const data=appData[name];if(!data)return;showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;}
 function toggleCC(){if(locked)return;cc.classList.toggle("hidden");$("screenState").textContent=cc.classList.contains("hidden")?(currentApp||"Home"):"Control Center";}
@@ -27,9 +27,9 @@ $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textCont
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
 let startY=0,touchStartedAt=0,mouseStartedAt=0;const screen=$("screen");
 screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;touchStartedAt=Date.now();},{passive:true});
-screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)simulateFaceIDUnlock();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta< -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>45&&currentApp)showHome();},{passive:true});
+screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)simulateFaceIDUnlock();else if(delta>45&&locked&&startY<90)renderNotificationCenter();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta< -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>45&&currentApp)showHome();},{passive:true});
 screen.addEventListener("mousedown",e=>{startY=e.clientY;mouseStartedAt=Date.now();});
-screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)simulateFaceIDUnlock();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>50&&currentApp)showHome();});
+screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)simulateFaceIDUnlock();else if(delta>50&&locked&&startY<90)renderNotificationCenter();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>50&&currentApp)showHome();});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
