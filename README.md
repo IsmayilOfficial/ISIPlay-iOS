@@ -6,7 +6,7 @@
 
 A browser-based, interactive **virtual iPhone interface**. The current prototype recreates the look and basic interactions of an iPhone home screen; it is not Apple's iOS Simulator and does not run native IPA apps or Apple's private iOS frameworks.
 
-## Community Mini App Marketplace
+## ISIPlay Games\n\n- Built-in original arcade driving game, Neon Coast, accessible from the virtual iPhone Home Screen.\n- Four playable modes: Free Roam, Taxi Rush, Street Race and Police Chase.\n- Keyboard and touch controls, mission objectives, score tracking and saved best score.\n- Inspired by the broad open-city driving genre; it is an original lightweight 2D browser game, not Grand Theft Auto and does not include GTA assets, maps, characters or music.\n\n## Community Mini App Marketplace
 
 - Discover and install curated starter mini-apps by category.
 - Search the starter catalogue and add apps directly to the virtual iPhone Home Screen.
@@ -29,7 +29,7 @@ This integration includes email/password authentication, editable creator profil
 
 ## Current prototype
 
-- First-run setup assistant for device profile, interface version, region and wallpaper.
+- First-run setup assistant for device profile, interface version, region and wallpaper.\n- ISIPlay Games app with the original Neon Coast arcade driving collection and four game modes.
 - Smooth app open/close transitions with reduced-motion preference support.
 - Simulated battery system with charging, Low Power Mode and adjustable battery level.
 - Maps app with OpenStreetMap display, place search, browser geolocation permission and route handoff.
