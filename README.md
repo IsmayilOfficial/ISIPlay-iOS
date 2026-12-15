@@ -9,6 +9,8 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 - Home screen with widgets, app icons, and dock.
 - Simulated apps: Settings, Messages, Photos, Camera, Safari, Notes, Phone, Calendar, Weather, Clock, and Music.
 - Simulated Control Center toggles.
+- Notification Center with locally saved activity alerts from Messages, Calendar, and mini-app installs.
+- Mini App Store for installing and removing HTTP/HTTPS web mini-apps, with restricted iframe sandboxing.
 - Four customizable wallpapers for the Lock Screen and Home Screen.
 - Drag-and-drop Home Screen icon rearrangement with saved order.
 - Saved connectivity demo toggles and browser-local preferences.
@@ -46,7 +48,7 @@ You can also open `index.html` directly, although a local server is recommended.
 - [ ] Improve device frame and responsive sizing for more iPhone models.
 - [ ] Add interactive subpages inside Settings.
 - [ ] Add functional mock app flows and persistent demo data.
-- [ ] Add app installation for web-based mini-apps built specifically for this simulator.
+- [x] Add app installation for web-based mini-apps built specifically for this simulator.
 - [ ] Add configurable widgets and a full Home Screen edit mode.
 - [ ] Add accessibility and keyboard navigation.
 - [ ] Add automated browser tests.
