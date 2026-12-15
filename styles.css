@@ -257,3 +257,16 @@
 .spotlight-empty{text-align:center;padding:20px 8px;color:#697487;font-size:11px}
 .spotlight-hint{text-align:center;color:#7b8492;font-size:9px;margin:12px 0 3px}
 .home-editing .home-search-toggle{display:none}
+
+
+/* iPhone-style widget and Control Center polish */
+.widgets .widget[data-widget-open]{cursor:pointer;transition:transform .16s,background .16s;user-select:none}
+.widgets .widget[data-widget-open]:active{transform:scale(.96);background:#ffffff50}
+.widgets .widget[data-widget-open]:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cc-slider{min-height:55px}
+.cc-slider .cc-range{appearance:none;-webkit-appearance:none;flex:1;width:100%;height:7px;border-radius:10px;background:linear-gradient(to right,#737b8d 0%,#737b8d var(--range-fill,65%),#d7d9e0 var(--range-fill,65%),#d7d9e0 100%);outline:none;cursor:pointer}
+.cc-slider .cc-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0003}
+.cc-slider .cc-range::-moz-range-thumb{width:19px;height:19px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0003}
+.notification-card[data-open-app]{cursor:pointer;transition:background .15s,transform .15s}
+.notification-card[data-open-app]:active{background:#ffffff30;transform:scale(.985)}
+.notification-card[data-open-app]:focus-visible{outline:2px solid #8bb8ff;outline-offset:2px}
