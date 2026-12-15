@@ -163,3 +163,41 @@
 .sim-dark .weather-refresh,.sim-dark .settings-switch{background:#343c4b;color:#e6eaf2}
 .sim-dark .settings-switch[aria-pressed="true"]{background:#3478e5}
 .sim-dark .settings-reset{background:#382729;color:#ff9d9d;border-color:#684044}
+
+
+/* Notification Center and installable web mini-apps. */
+.notification-trigger{border:0;background:transparent;color:#fff;font-size:9px;padding:2px 5px;opacity:.85;cursor:pointer}
+.lock-notice{border:0;background:#ffffff20;color:#fff;border-radius:13px;padding:13px 18px;margin-top:38px;font:inherit;font-size:12px;backdrop-filter:blur(14px);cursor:pointer}
+.notification-center{position:absolute;z-index:12;inset:0;background:rgba(17,22,34,.94);backdrop-filter:blur(25px);color:#fff;padding:38px 16px 30px;overflow:auto}
+.notification-center.hidden{display:none}
+.notification-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.notification-head small{color:#b8c4d8;font-size:10px}
+.notification-head h2{font-size:22px;margin:4px 0}
+.notification-head button,.notification-actions button{border:0;border-radius:14px;padding:7px 11px;background:#ffffff20;color:#fff;font-size:10px}
+.notification-actions{display:flex;justify-content:space-between;align-items:center;color:#c5cede;font-size:10px;margin-bottom:10px}
+.notification-card{display:flex;gap:11px;padding:13px;margin:8px 0;border-radius:15px;background:#ffffff1c;backdrop-filter:blur(12px)}
+.notification-app-icon,.miniapp-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:linear-gradient(145deg,#4a8fea,#8569c5);display:grid;place-items:center;color:#fff;font-weight:700}
+.notification-card b{font-size:12px}
+.notification-card p{font-size:11px;line-height:1.4;margin:4px 0;color:#e1e7f0;overflow-wrap:anywhere}
+.notification-card small{font-size:9px;color:#b8c4d8}
+.notification-empty{text-align:center;padding:55px 10px;font-size:16px;color:#fff}
+.notification-empty p{font-size:11px;color:#c0c9d8}
+.miniapp-install{display:grid;gap:10px;background:#f0f2f7;border-radius:13px;padding:13px;margin:15px 0}
+.miniapp-install label{display:grid;gap:5px;font-size:10px;color:#626a78}
+.miniapp-install input{width:100%;box-sizing:border-box;border:1px solid #d9deea;border-radius:9px;padding:10px;background:#fff;color:#202634;font:inherit}
+.miniapp-install button{border:0;border-radius:10px;padding:11px;background:#3478e5;color:#fff;font-weight:600}
+.miniapp-list{display:grid;gap:7px}
+.miniapp-row{display:flex;align-items:center;gap:10px;padding:9px;border-radius:11px;background:#f0f2f7;color:#303442}
+.miniapp-row>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.miniapp-row b{font-size:11px}
+.miniapp-row small{font-size:8px;color:#7d8491;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.miniapp-row>button{border:0;background:transparent;color:#d34e58;font-size:20px}
+.miniapp-home-icon .glyph{font-weight:700}
+.miniapp-toolbar{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#7d8491;margin-bottom:8px}
+.miniapp-toolbar button{border:0;border-radius:8px;background:#e8ebf2;padding:7px 9px;color:#3b4658;font-size:9px}
+.miniapp-frame{width:100%;height:390px;border:1px solid #dfe3eb;border-radius:12px;background:#fff}
+.miniapp-warning{font-size:9px!important;color:#858b98!important;text-align:center;margin-top:9px}
+.sim-dark .miniapp-install,.sim-dark .miniapp-row{background:#252a35;color:#e9edf5}
+.sim-dark .miniapp-install label,.sim-dark .miniapp-row small{color:#aab1c0}
+.sim-dark .miniapp-install input{background:#171a22;color:#f1f3f8;border-color:#414858}
+.sim-dark .miniapp-toolbar button{background:#343c4b;color:#e6eaf2}
