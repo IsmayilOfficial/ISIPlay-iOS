@@ -5,7 +5,7 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 ## Current prototype
 
 - Responsive virtual iPhone frame and browser workspace.
-- Lock screen with live clock, swipe-to-unlock, and a simulated Face ID recognition animation (no camera access).
+- Lock screen with live clock, swipe-to-unlock, and a simulated Face ID recognition animation and passcode fallback (no camera access; passcode is demo-only).
 - Home screen with widgets, app icons, and dock.
 - Simulated apps: Settings, Messages, Photos, Camera, Safari, Notes, Phone, Calendar, Weather, Clock, and Music.
 - Simulated Control Center toggles.
