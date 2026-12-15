@@ -723,3 +723,84 @@ renderCalendar=function(){
   const originalShowHomeForSpotlight=showHome;
   showHome=function(){originalShowHomeForSpotlight();close();};
 })();
+
+
+// iPhone-style interactive polish: tappable widgets, actionable notifications and Control Center sliders.
+(function initPhonePolish(){
+  const homeRoot=$("homeScreen"),widgetRoot=homeRoot?.querySelector(".widgets"),panel=$("notificationCenter"),ccRoot=$("controlCenter");
+  if(widgetRoot){
+    widgetRoot.querySelectorAll(".widget").forEach(widget=>{
+      const appName=widget.classList.contains("weather-widget")?"weather":"calendar";
+      widget.dataset.widgetOpen=appName;widget.setAttribute("role","button");widget.setAttribute("tabindex","0");
+      widget.setAttribute("aria-label","Open "+appName+" app");
+    });
+    const launchWidget=event=>{
+      const widget=event.target.closest("[data-widget-open]");if(!widget)return;
+      if(homeRoot.classList.contains("home-editing"))return;
+      event.preventDefault();event.stopPropagation();openApp(widget.dataset.widgetOpen);
+    };
+    widgetRoot.addEventListener("click",launchWidget);
+    widgetRoot.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){launchWidget(event);}});
+  }
+
+  const originalAddNotification=addSimulatorNotification;
+  addSimulatorNotification=function(title,body){
+    originalAddNotification(title,body);
+    const items=getNotifications();
+    if(items.length){
+      const item=items[0];
+      if(title==="Messages")item.appId="messages";
+      else if(title==="Calendar")item.appId="calendar";
+      else if(title==="Mini-app installed")item.appId="appstore";
+      storage.set("notifications",JSON.stringify(items));
+    }
+  };
+  const oldRenderNotifications=renderNotificationCenter;
+  renderNotificationCenter=function(){
+    oldRenderNotifications();
+    panel.querySelectorAll(".notification-card").forEach((card,index)=>{
+      const item=getNotifications()[index];if(!item)return;
+      const appId=item.appId||(item.title==="Messages"?"messages":item.title==="Calendar"?"calendar":item.title==="Mini-app installed"?"appstore":"");
+      if(!appId)return;
+      card.dataset.openApp=appId;card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label","Open "+item.title);
+    });
+    const launchNotification=event=>{
+      const card=event.target.closest("[data-open-app]");if(!card)return;
+      const appId=card.dataset.openApp;
+      panel.classList.add("hidden");showHome();openApp(appId);
+    };
+    panel.addEventListener("click",launchNotification,{once:true});
+    panel.addEventListener("keydown",event=>{
+      if((event.key==="Enter"||event.key===" ")&&event.target.closest("[data-open-app]"))launchNotification(event);
+    });
+  };
+
+  if(ccRoot){
+    const sliders=[...ccRoot.querySelectorAll(".cc-slider")];
+    sliders.forEach((row,index)=>{
+      const label=row.querySelector("span");
+      const range=document.createElement("input");
+      range.type="range";range.min="0";range.max="100";range.step="1";
+      range.className="cc-range";range.setAttribute("aria-label",index===0?"Screen brightness":"Media volume");
+      range.value=storage.get(index===0?"brightness":"media-volume",index===0?"85":"65");
+      row.querySelector("div")?.replaceWith(range);
+      if(label)label.textContent=index===0?"☼":"♫";
+      range.addEventListener("input",()=>{
+        if(index===0){
+          storage.set("brightness",range.value);
+          if(typeof applyBrightness==="function")applyBrightness();
+        }else storage.set("media-volume",range.value);
+      });
+    });
+    const tileNames=["airplane","wifi","bluetooth","focus"];
+    ccRoot.querySelectorAll(".cc-tile").forEach((tile,index)=>{
+      const key=tileNames[index];if(!key)return;
+      tile.addEventListener("click",()=>{
+        const fallback=key==="wifi"||key==="bluetooth"?"On":"Off";
+        const next=storage.get(key,fallback)==="On"?"Off":"On";
+        storage.set(key,next);
+        if(typeof syncControlCenter==="function")syncControlCenter();
+      });
+    });
+  }
+})();
