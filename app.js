@@ -12,11 +12,77 @@ const appData={
  calendar:{title:"Calendar",html:`<h2>Tuesday, December 16</h2><div class="settings-row">Today <span>›</span></div><p>No events scheduled.</p>`},
  weather:{title:"Weather",html:`<div style="text-align:center;padding:40px 0"><div style="font-size:54px">☀</div><div style="font-size:48px">18°</div><h2 style="margin:0">Baku</h2><p>Sunny · Sample weather</p></div>`},
  clock:{title:"Clock",html:`<h2>World Clock</h2><div class="settings-row">Baku <span id="liveClock">09:41</span></div><p>Alarm · Stopwatch · Timer</p>`},
- music:{title:"Music",html:`<div style="text-align:center;padding:55px 0"><div style="font-size:65px">♫</div><h2>Music</h2><p>Nothing playing</p><button class="settings-row" style="border:0;width:100%;justify-content:center">▶ Play sample</button></div>`}
+ music:{title:"Music",html:`<div style="text-align:center;padding:55px 0"><div style="font-size:65px">♫</div><h2>Music</h2><p>Nothing playing</p><button class="settings-row" style="border:0;width:100%;justify-content:center">▶ Play sample</button></div>`},
+ games:{title:"ISIPlay Games",html:`<div class="game-hub"><div class="game-hero"><span class="game-kicker">ISIPLAY ORIGINALS</span><h2>Neon Coast</h2><p>Explore a sun-soaked city, take jobs, race rivals and escape the heat. An original arcade driving game.</p><div class="game-stats"><span>🏙️ Open city</span><span>🚘 4 game modes</span><span>💾 Saved best scores</span></div></div><div class="game-mode-grid"><button data-game-mode="free"><b>🌴 Free Roam</b><small>Explore the city and collect cash.</small></button><button data-game-mode="taxi"><b>🚕 Taxi Rush</b><small>Pick up passengers and reach the drop-off.</small></button><button data-game-mode="race"><b>🏁 Street Race</b><small>Drive through all checkpoints before time runs out.</small></button><button data-game-mode="chase"><b>🚨 Police Chase</b><small>Stay moving and survive the pursuit.</small></button></div><div class="game-start-row"><span>Best score <b id="gameBestScore">0</b></span><button id="gameStart">Start driving →</button></div><div id="gameStage" class="game-stage hidden"><div class="game-hud"><span id="gameModeLabel">FREE ROAM</span><span id="gameScore">Cash $0</span><span id="gameTimer">00:00</span></div><canvas id="neonCityCanvas" width="720" height="520" aria-label="Top-down driving game"></canvas><div class="game-controls"><button data-drive="left">◀</button><button data-drive="up">▲</button><button data-drive="down">▼</button><button data-drive="right">▶</button><button id="gamePause">Ⅱ</button></div><p class="game-help">Keyboard: WASD or arrow keys · On mobile, use the controls. Tap pause to stop.</p><div class="game-result hidden" id="gameResult"><h3 id="gameResultTitle">Mission complete!</h3><p id="gameResultText"></p><button id="gameAgain">Drive again</button></div></div><p class="game-disclaimer">Original fictional game. Not affiliated with or a copy of Grand Theft Auto; no GTA assets, maps or music are used.</p></div>`}
 };
 function showHome(){locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
 function showLock(){locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
-function openApp(name){const data=appData[name];if(!data)return;showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;}
+function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();}
+
+/* ISIPlay original arcade driving collection */
+let neonGame=null;
+function stopNeonGame(){if(neonGame?.raf)cancelAnimationFrame(neonGame.raf);if(neonGame){window.removeEventListener("keydown",neonGame.keydown);window.removeEventListener("keyup",neonGame.keyup);neonGame=null}}
+function initNeonGames(){
+ const root=$("appContent");if(!root)return;
+ let mode="free";const modes={free:"FREE ROAM",taxi:"TAXI RUSH",race:"STREET RACE",chase:"POLICE CHASE"};
+ const bestKey="isiplay-neoncoast-best";$("gameBestScore").textContent=localStorage.getItem(bestKey)||"0";
+ root.querySelectorAll("[data-game-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.gameMode;root.querySelectorAll("[data-game-mode]").forEach(x=>x.classList.toggle("selected",x===b));$("gameModeLabel").textContent=modes[mode]});
+ root.querySelector("[data-game-mode=free]").classList.add("selected");
+ $("gameStart").onclick=()=>startNeonGame(mode);
+ $("gameAgain").onclick=()=>startNeonGame(mode);
+}
+function startNeonGame(mode){
+ stopNeonGame();const root=$("appContent"),stage=$("gameStage"),canvas=$("neonCityCanvas"),ctx=canvas.getContext("2d");
+ stage.classList.remove("hidden");$("gameResult").classList.add("hidden");$("gamePause").textContent="Ⅱ";
+ const g={raf:0,keys:{},x:360,y:360,angle:-Math.PI/2,speed:0,score:0,time:mode==="race"?75:mode==="taxi"?90:mode==="chase"?65:0,elapsed:0,last:0,paused:false,finished:false,mode,items:[],checkpoints:0,passenger:false,police:0};
+ for(let n=0;n<18;n++)g.items.push({x:70+Math.random()*580,y:60+Math.random()*400,kind:mode==="taxi"?(n<7?"person":"cash"):mode==="race"?"checkpoint":mode==="chase"?"police":"cash",taken:false});
+ if(mode==="race")g.items=g.items.slice(0,7);
+ const keydown=e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();g.keys[k]=true};
+ const keyup=e=>{g.keys[e.key.toLowerCase()]=false};
+ window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);g.keydown=keydown;g.keyup=keyup;neonGame=g;
+ const controls=root.querySelectorAll("[data-drive]");controls.forEach(b=>{const k={up:"arrowup",down:"arrowdown",left:"arrowleft",right:"arrowright"}[b.dataset.drive];b.onpointerdown=e=>{e.preventDefault();g.keys[k]=true};["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>g.keys[k]=false))});
+ $("gamePause").onclick=()=>{g.paused=!g.paused;$("gamePause").textContent=g.paused?"▶":"Ⅱ";if(!g.paused){g.last=0;g.raf=requestAnimationFrame(frame)}};
+ function finish(title,message){if(g.finished)return;g.finished=true;g.paused=true;$("gameResultTitle").textContent=title;$("gameResultText").textContent=message;$("gameResult").classList.remove("hidden");const best=Number(localStorage.getItem(bestKey)||0);if(g.score>best){localStorage.setItem(bestKey,g.score);$("gameBestScore").textContent=g.score}}
+ function draw(){
+  const W=canvas.width,H=canvas.height,camX=Math.max(0,Math.min(360,g.x-W/2)),camY=Math.max(0,Math.min(240,g.y-H/2));
+  ctx.fillStyle="#5c9871";ctx.fillRect(0,0,W,H);
+  // water and coastline
+  ctx.fillStyle="#257d9a";ctx.fillRect(0,455-camY,W,90);
+  ctx.fillStyle="#d7c18a";ctx.fillRect(0,438-camY,W,17);
+  // city blocks and road grid
+  for(let bx=0;bx<1100;bx+=180)for(let by=0;by<760;by+=160){
+   const x=bx-camX,y=by-camY;if(x>W||y>H||x+145<0||y+125<0)continue;
+   ctx.fillStyle=["#d5a06c","#c77c69","#e0c58d","#9da9a1","#c1a0a0"][(Math.floor(bx/180)+Math.floor(by/160))%5];ctx.fillRect(x+12,y+12,132,112);
+   ctx.fillStyle="#4b5960";ctx.fillRect(x+24,y+25,108,86);
+   ctx.fillStyle="#a9b6a7";for(let wx=0;wx<4;wx++)for(let wy=0;wy<3;wy++)ctx.fillRect(x+31+wx*25,y+32+wy*24,10,9);
+   ctx.fillStyle="#397c55";ctx.beginPath();ctx.arc(x+7,y+7,11,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle="#343b43";for(let x=0;x<1100;x+=180)ctx.fillRect(x-camX-17,0,34,H);for(let y=0;y<760;y+=160)ctx.fillRect(0,y-camY-17,W,34);
+  ctx.strokeStyle="#d5c78b";ctx.lineWidth=2;ctx.setLineDash([12,13]);for(let x=0;x<1100;x+=180){ctx.beginPath();ctx.moveTo(x-camX,0);ctx.lineTo(x-camX,H);ctx.stroke()}for(let y=0;y<760;y+=160){ctx.beginPath();ctx.moveTo(0,y-camY);ctx.lineTo(W,y-camY);ctx.stroke()}ctx.setLineDash([]);
+  // mission objects
+  g.items.forEach(it=>{if(it.taken)return;const x=it.x-camX,y=it.y-camY;ctx.beginPath();ctx.fillStyle=it.kind==="person"?"#ffda74":it.kind==="checkpoint"?"#5de6e0":it.kind==="police"?"#ff637c":"#f4d35e";ctx.arc(x,y,11,0,Math.PI*2);ctx.fill();ctx.fillStyle="#17202b";ctx.font="bold 12px sans-serif";ctx.textAlign="center";ctx.fillText(it.kind==="person"?"!":it.kind==="checkpoint"?"✓":it.kind==="police"?"!":"$",x,y+4)});
+  // player's car
+  ctx.save();ctx.translate(g.x-camX,g.y-camY);ctx.rotate(g.angle);ctx.fillStyle="#e94f8b";ctx.fillRect(-17,-10,34,20);ctx.fillStyle="#b9e5ec";ctx.fillRect(-7,-8,14,16);ctx.fillStyle="#fff2c7";ctx.fillRect(11,-7,5,5);ctx.fillRect(11,2,5,5);ctx.restore();
+  if(mode==="chase"&&g.police>0){ctx.fillStyle="#ff5b6e";ctx.font="bold 15px sans-serif";ctx.fillText("🚨 POLICE ALERT "+Math.min(5,g.police),14,25)}
+ }
+ function frame(ts){if(g.finished||g.paused||!neonGame)return;const dt=Math.min(.035,(ts-(g.last||ts))/1000);g.last=ts;g.elapsed+=dt;
+  const up=g.keys.arrowup||g.keys.w,down=g.keys.arrowdown||g.keys.s,left=g.keys.arrowleft||g.keys.a,right=g.keys.arrowright||g.keys.d;
+  g.speed+=(up?.19:0)-(down?.16:0);g.speed*=.985;g.speed=Math.max(-2.6,Math.min(4.2,g.speed));
+  if(Math.abs(g.speed)>.12)g.angle+=(left?-.055:0)+(right?.055:0);
+  g.x=Math.max(22,Math.min(1078,g.x+Math.cos(g.angle)*g.speed*2.5));g.y=Math.max(22,Math.min(430,g.y+Math.sin(g.angle)*g.speed*2.5));
+  g.items.forEach(it=>{if(!it.taken&&Math.hypot(g.x-it.x,g.y-it.y)<23){it.taken=true;if(it.kind==="cash"){g.score+=100}else if(it.kind==="person"){if(!g.passenger){g.passenger=true;g.score+=50}else{g.passenger=false;g.score+=250;g.checkpoints++}}else if(it.kind==="checkpoint"){g.score+=200;g.checkpoints++}else if(it.kind==="police"){g.score+=150;g.police=Math.max(0,g.police-1)}}});
+  if(mode==="chase"&&Math.floor(g.elapsed/8)>g.police)g.police=Math.min(5,Math.floor(g.elapsed/8));
+  if(mode==="taxi"&&g.checkpoints>=3)finish("Shift complete!","You delivered three passengers. Earned $"+g.score+".");
+  if(mode==="race"&&g.checkpoints>=7)finish("Race won!","You cleared every checkpoint in "+Math.ceil(g.elapsed)+" seconds. Score: "+g.score+".");
+  if(mode==="chase"&&g.elapsed>=g.time)finish("You got away!","You survived the pursuit and scored "+g.score+".");
+  if(mode==="race"||mode==="taxi"){g.time-=dt;if(g.time<=0)finish("Time's up!","You scored "+g.score+". Try another run.")}else if(mode==="chase")g.time-=dt;
+  if(mode==="free"&&g.items.every(x=>x.taken))finish("City explored!","You collected every cash pickup. Score: "+g.score+".");
+  $("gameScore").textContent="Score "+g.score;$("gameTimer").textContent=mode==="free"?"FREE DRIVE":Math.max(0,Math.ceil(g.time))+"s";
+  draw();g.raf=requestAnimationFrame(frame);
+ }
+ draw();g.raf=requestAnimationFrame(frame);
+}
+
 function toggleCC(){if(locked)return;cc.classList.toggle("hidden");$("screenState").textContent=cc.classList.contains("hidden")?(currentApp||"Home"):"Control Center";}
 $("unlockBtn").addEventListener("click",simulateFaceIDUnlock);$("homeIndicator").addEventListener("click",()=>currentApp?showHome():showLock());$("appBack").addEventListener("click",showHome);$("appClose").addEventListener("click",showHome);$("ccDone").addEventListener("click",()=>{cc.classList.add("hidden");$("screenState").textContent="Home";});
 $("appGrid").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});$("homeScreen").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});
