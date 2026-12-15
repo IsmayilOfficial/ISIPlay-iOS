@@ -15,7 +15,13 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 - Mini App Store for installing and removing HTTP/HTTPS web mini-apps, with restricted iframe sandboxing.
 - Four customizable wallpapers for the Lock Screen and Home Screen.
 - Drag-and-drop Home Screen icon rearrangement with saved order.
-- Home Screen edit mode with multiple pages, movable widgets, and saved layout.\n- App Switcher with recent-app cards, resume/close actions, and swipe-up-and-hold gesture.
+- Home Screen edit mode with multiple pages, movable widgets, and saved layout.\n- App Switcher with recent-app cards, resume/close actions, close-all control, and swipe-up-and-hold gesture.
+- Lock Screen Studio with saved clock styles, colors, date visibility, and quick-action visibility.
+- Grouped Notification Center with actionable simulator-app shortcuts.
+- Siri-style local assistant for basic simulator commands; it does not call a remote AI service.
+- Home Screen icon sizing, label visibility, and folder creation prototype.
+- Expanded General settings with demo battery level, estimated local storage use, and haptics preference.
+- App Store discovery with searchable categories and mini-app starter ideas.
 - Spotlight Search with app launching, keyboard shortcut (Ctrl/Cmd+K), and web search fallback.
 - Saved connectivity demo toggles and browser-local preferences.
 - Basic Progressive Web App manifest and offline asset cache.
