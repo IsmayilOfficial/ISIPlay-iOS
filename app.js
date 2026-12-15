@@ -869,10 +869,8 @@ if (dynamicIsland) {
     if (action === "toggle-music") {
       const next = storage.get("music-playing", "0") !== "1";
       storage.set("music-playing", next ? "1" : "0");
-      if (next && typeof musicTick !== "undefined" && !musicTick) {
-        // The Music app owns its playback timer; the island remains a visual demo controller.
-      }
-      syncDynamicIsland();
+      if (currentApp === "music") renderMusic();
+      else syncDynamicIsland();
       return;
     }
     if (action === "next" || action === "previous") {
@@ -881,7 +879,8 @@ if (dynamicIsland) {
       storage.set("music-track", String(nextIndex));
       storage.set("music-time", "0");
       storage.set("music-playing", "1");
-      syncDynamicIsland();
+      if (currentApp === "music") renderMusic();
+      else syncDynamicIsland();
       return;
     }
     if (!event.target.closest("button")) { islandExpanded = !islandExpanded; syncDynamicIsland(); }
