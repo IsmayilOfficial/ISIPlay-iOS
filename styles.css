@@ -298,3 +298,19 @@
 .island-idle-content{justify-content:flex-start;padding-left:8px}.island-idle-content span{font-size:11px;font-weight:700}.island-idle-content small{font-size:9px;color:#9ea6b5}
 .simulate-incoming-call{display:block;width:100%;margin:12px 0;border:1px solid #d9e2f1;border-radius:12px;background:#eef3fb;color:#35445e;padding:11px;font-size:11px;cursor:pointer}
 .sim-dark .simulate-incoming-call{background:#252a35;color:#e9edf5;border-color:#414858}
+
+
+/* Recent-app carousel / App Switcher */
+.app-switcher{position:absolute;z-index:24;inset:0;padding:54px 13px 44px;background:linear-gradient(155deg,#30394fef,#171b2bef 55%,#3b2b43ef);backdrop-filter:blur(24px);color:#fff;overflow:auto}
+.switcher-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px;font-size:13px;font-weight:700}
+.switcher-top button{border:0;border-radius:14px;padding:7px 12px;background:#ffffff22;color:#fff;font-size:10px}
+.switcher-cards{display:flex;flex-direction:column;gap:13px}
+.switcher-card{position:relative;width:100%;min-height:106px;border:1px solid #ffffff30;border-radius:18px;padding:11px;background:#ffffff18;color:#fff;text-align:left;box-shadow:0 10px 28px #0003;cursor:pointer;transition:transform .18s,background .18s}
+.switcher-card:active{transform:scale(.98);background:#ffffff28}
+.switcher-card-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:8px}
+.switcher-card-top span{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffffff25;font-size:15px}
+.switcher-preview{height:59px;border-radius:11px;background:linear-gradient(120deg,#f5f6fa,#dfe5f0);color:#20283a;display:flex;align-items:center;gap:10px;padding:10px}
+.switcher-preview i{display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:linear-gradient(140deg,#a69bff,#6554d9);color:#fff;font-size:19px;font-style:normal;font-weight:700}
+.switcher-preview small{font-size:10px;font-weight:650}
+.switcher-hint{text-align:center;color:#ffffffa8;font-size:9px;margin:16px 0}
+.switcher-empty{padding:35px 10px;text-align:center;color:#ffffffad;font-size:11px}
