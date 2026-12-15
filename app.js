@@ -74,3 +74,44 @@ document.querySelectorAll(".cc-tile").forEach((tile, index) => {
   tile.classList.toggle("active", storage.get(key, tile.classList.contains("active") ? "1" : "0") === "1");
   tile.addEventListener("click", () => storage.set(key, tile.classList.contains("active") ? "1" : "0"));
 });
+
+// Wallpaper customization, editable Home Screen layout, and PWA support.
+const wallpaperPresets = {
+  aurora: "linear-gradient(145deg,#152b4f 0%,#625c9e 48%,#d28a9b 100%)",
+  midnight: "linear-gradient(145deg,#080d1c 0%,#182d4b 52%,#354b68 100%)",
+  sunset: "linear-gradient(145deg,#f1a56e 0%,#bd6b8b 48%,#4e4e82 100%)",
+  mint: "linear-gradient(145deg,#b6e2cf 0%,#6da9a4 48%,#496a82 100%)"
+};
+function applyWallpaper(name) {
+  const wallpaper = wallpaperPresets[name] || wallpaperPresets.aurora;
+  home.style.background = wallpaper;
+  lock.style.background = wallpaper + ", linear-gradient(180deg,#17203a55,#14152266)";
+  storage.set("wallpaper", name);
+}
+function renderWallpaperSettings() {
+  const selected = storage.get("wallpaper", "aurora");
+  const names = [["aurora","Aurora"],["midnight","Midnight"],["sunset","Sunset"],["mint","Mint"]];
+  const choices = names.map(([key,label]) => '<button class="wallpaper-choice ' + (selected===key?"selected":"") + '" data-wallpaper="' + key + '" aria-pressed="' + (selected===key) + '" style="background:' + wallpaperPresets[key] + '"><span>' + label + '</span></button>').join("");
+  $("appContent").innerHTML = '<h2>Settings</h2><h3 class="settings-heading">Wallpaper</h3><p>Choose a look for your Lock Screen and Home Screen.</p><div class="wallpaper-options">' + choices + '</div><h3 class="settings-heading">Connectivity</h3><button class="settings-row setting-toggle" data-setting="airplane">✈ Airplane Mode <span>' + storage.get("airplane","Off") + '</span></button><button class="settings-row setting-toggle" data-setting="wifi">◉ Wi-Fi <span>' + storage.get("wifi","On") + '</span></button><button class="settings-row setting-toggle" data-setting="bluetooth">ᛒ Bluetooth <span>' + storage.get("bluetooth","On") + '</span></button><h3 class="settings-heading">Device</h3><div class="settings-row">▣ General <span>ISIPlay Simulator ›</span></div><div class="settings-row">☼ Display &amp; Brightness <span>›</span></div><div class="settings-row">♿ Accessibility <span>›</span></div><p class="settings-footnote">Changes are saved in this browser on this device.</p>';
+  $("appContent").querySelectorAll("[data-wallpaper]").forEach(button => button.addEventListener("click", () => { applyWallpaper(button.dataset.wallpaper); renderWallpaperSettings(); }));
+  $("appContent").querySelectorAll("[data-setting]").forEach(button => button.addEventListener("click", () => { const key=button.dataset.setting; const next=storage.get(key,"Off")==="On"?"Off":"On"; storage.set(key,next); button.querySelector("span").textContent=next; }));
+}
+const previousOpenApp = openApp;
+openApp = function(name) { previousOpenApp(name); if (name === "settings") renderWallpaperSettings(); };
+applyWallpaper(storage.get("wallpaper","aurora"));
+
+// Drag app icons to rearrange the Home Screen; save the order locally.
+const grid = $("appGrid");
+function saveIconOrder(){ storage.set("icon-order",[...grid.querySelectorAll("[data-app]")].map(el=>el.dataset.app).join(",")); }
+const savedOrder=storage.get("icon-order","");
+if(savedOrder){ savedOrder.split(",").forEach(id=>{ const el=[...grid.querySelectorAll("[data-app]")].find(item=>item.dataset.app===id); if(el) grid.appendChild(el); }); }
+let draggedIcon=null;
+grid.querySelectorAll(".app-icon").forEach(icon=>{
+  icon.draggable=true;
+  icon.addEventListener("dragstart",event=>{ draggedIcon=icon; icon.classList.add("dragging"); event.dataTransfer.effectAllowed="move"; });
+  icon.addEventListener("dragend",()=>{ icon.classList.remove("dragging"); draggedIcon=null; saveIconOrder(); });
+  icon.addEventListener("dragover",event=>{ if(!draggedIcon||draggedIcon===icon)return; event.preventDefault(); const r=icon.getBoundingClientRect(); grid.insertBefore(draggedIcon,event.clientY>r.top+r.height/2?icon.nextSibling:icon); });
+});
+
+// Register offline caching on HTTPS hosting and localhost.
+if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
