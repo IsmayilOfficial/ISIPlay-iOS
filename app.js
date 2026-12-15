@@ -1293,7 +1293,7 @@ function cancelFaceID() {
       if(!navigator.geolocation)return simulatorToast("Location is not available in this browser");
       navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;frame.src=mapFrame(latitude,longitude);simulatorToast("Map centered on your shared location");},()=>simulatorToast("Location permission was not granted"),{enableHighAccuracy:false,timeout:10000});
     });
-    content.querySelector("[data-map-route]").addEventListener("click",()=>{const q=form.elements.place.value.trim();window.open("https://www.openstreetmap.org/directions?to="+encodeURIComponent(q)," _blank","noopener");});
+    content.querySelector("[data-map-route]").addEventListener("click",()=>{const q=form.elements.place.value.trim();window.open("https://www.openstreetmap.org/directions?to="+encodeURIComponent(q),"_blank","noopener");});
   }
 
   /* 4. Messages: contact switching, typing state, safe attachment demo and video-call mock. */
@@ -1355,7 +1355,7 @@ function cancelFaceID() {
     section.querySelector("form").addEventListener("submit",e=>{
       e.preventDefault();const name=e.currentTarget.elements.name.value.trim(),body=e.currentTarget.elements.body.value.trim(),color=e.currentTarget.elements.color.value;
       if(!name||!body)return;
-      const id="mini-local-"+Date.now().toString(36),html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data:"><style>body{font:16px system-ui;padding:22px;color:#202333}h1{color:'+color+'}main{padding:18px;border-radius:16px;background:#f1f2fa;white-space:pre-wrap}</style><h1>'+safe(name)+'</h1><main>'+safe(body)+'</main><p>Created with ISIPlay Mini App Studio</p>';
+      const id="mini-local-"+Date.now().toString(36),html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>body{font:16px system-ui;padding:22px;color:#202333}h1{color:'+color+'}main{padding:18px;border-radius:16px;background:#f1f2fa;white-space:pre-wrap}</style><h1>'+safe(name)+'</h1><main>'+safe(body)+'</main><p>Created with ISIPlay Mini App Studio</p>';
       const items=installedMiniApps();items.push({id,name,html,local:true});write("mini-apps",JSON.stringify(items));addMiniAppIcon({id,name});addSimulatorNotification("Mini-app created",name+" was added to your Home Screen.");renderAppStore();simulatorToast(name+" installed");
     });
   };
