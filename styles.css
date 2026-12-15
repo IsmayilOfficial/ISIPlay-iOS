@@ -201,3 +201,12 @@
 .sim-dark .miniapp-install label,.sim-dark .miniapp-row small{color:#aab1c0}
 .sim-dark .miniapp-install input{background:#171a22;color:#f1f3f8;border-color:#414858}
 .sim-dark .miniapp-toolbar button{background:#343c4b;color:#e6eaf2}
+
+/* Settings subpages */
+.settings-nav-row{width:100%;text-align:left;cursor:pointer}
+.settings-nav-row>span:last-child{color:#828998;font-size:10px}
+.settings-page-back{border:0;background:transparent;color:#3478e5;padding:3px 0 12px;font-size:12px;font-weight:600;cursor:pointer}
+.privacy-row>span:first-child{display:flex;flex-direction:column;gap:5px;max-width:72%}
+.privacy-row b{font-size:11px}
+.privacy-row small{font-size:9px;line-height:1.4;color:#858b98}
+.sim-dark .privacy-row small{color:#aab1c0}
