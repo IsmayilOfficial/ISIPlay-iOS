@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090d">
+  <title>ISIPlay iOS — Browser iPhone Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ISIPlay iOS home"><span class="brand-mark">i</span><span>ISIPlay <b>iOS</b></span></a>
+    <div class="toolbar">
+      <label>Device <select id="deviceSelect"><option value="iphone-16-pro">iPhone 16 Pro</option><option value="iphone-16">iPhone 16</option><option value="iphone-se">iPhone SE</option></select></label>
+      <label>Interface <select id="versionSelect"><option>iOS 18</option><option>iOS 17</option><option>iOS 16</option></select></label>
+      <button id="restartBtn" class="subtle-button" title="Restart simulator">↻ Restart</button>
+    </div>
+  </header>
+  <main class="workspace">
+    <section class="intro">
+      <p class="eyebrow">BROWSER-BASED INTERACTIVE SIMULATOR</p>
+      <h1>Explore a virtual iPhone.</h1>
+      <p class="subtitle">A clickable iPhone interface running in your browser. This is a UI simulator, not Apple's iOS runtime.</p>
+      <div class="status-line"><span class="status-dot"></span><span id="simStatus">Simulator ready</span><span class="separator">·</span><span>Local demo</span></div>
+      <div class="help-card"><span class="help-icon">⌁</span><div><b>Try it out</b><p>Tap the screen, open apps, use the Home indicator, or open Control Center from the top-right edge.</p></div></div>
+    </section>
+    <section class="device-stage" aria-label="Virtual iPhone simulator">
+      <div class="phone" id="phone">
+        <div class="side-button left-one"></div><div class="side-button left-two"></div><div class="side-button right-one"></div>
+        <div class="screen" id="screen">
+          <div class="dynamic-island"></div>
+          <div class="statusbar"><span id="clock">9:41</span><span class="status-icons"><span>●●●</span><span>◔</span><span class="battery"><i></i></span></span></div>
+          <section class="lock-screen" id="lockScreen">
+            <div class="lock-date" id="lockDate">Tuesday, December 16</div>
+            <div class="lock-time" id="lockTime">9:41</div>
+            <div class="lock-notice">No older notifications</div>
+            <div class="lock-bottom"><button id="flashlightBtn" aria-label="Flashlight">◉</button><button id="cameraShortcut" aria-label="Camera">◎</button></div>
+            <button class="unlock-hint" id="unlockBtn">Swipe up to unlock</button>
+          </section>
+          <section class="home-screen hidden" id="homeScreen">
+            <div class="widgets">
+              <div class="widget weather-widget"><span class="widget-kicker">BAKU</span><strong>☀ 18°</strong><small>Sunny</small></div>
+              <div class="widget calendar-widget"><span class="widget-kicker">TUESDAY</span><strong>16</strong><small>No events today</small></div>
+            </div>
+            <div class="app-grid" id="appGrid">
+              <button class="app-icon" data-app="messages"><span class="glyph green">●</span><small>Messages</small></button>
+              <button class="app-icon" data-app="calendar"><span class="glyph white calendar-glyph">16</span><small>Calendar</small></button>
+              <button class="app-icon" data-app="photos"><span class="glyph photo-glyph">✿</span><small>Photos</small></button>
+              <button class="app-icon" data-app="camera"><span class="glyph dark">◉</span><small>Camera</small></button>
+              <button class="app-icon" data-app="weather"><span class="glyph blue">☀</span><small>Weather</small></button>
+              <button class="app-icon" data-app="clock"><span class="glyph white">◷</span><small>Clock</small></button>
+              <button class="app-icon" data-app="notes"><span class="glyph yellow">▤</span><small>Notes</small></button>
+              <button class="app-icon" data-app="settings"><span class="glyph gray">⚙</span><small>Settings</small></button>
+              <button class="app-icon" data-app="safari"><span class="glyph white compass">◉</span><small>Safari</small></button>
+              <button class="app-icon" data-app="phone"><span class="glyph green">⌕</span><small>Phone</small></button>
+            </div>
+            <div class="dock"><button class="app-icon" data-app="phone"><span class="glyph green">⌕</span></button><button class="app-icon" data-app="safari"><span class="glyph white compass">◉</span></button><button class="app-icon" data-app="messages"><span class="glyph green">●</span></button><button class="app-icon" data-app="music"><span class="glyph pink">♫</span></button></div>
+          </section>
+          <section class="app-view hidden" id="appView">
+            <div class="app-nav"><button id="appBack" class="back-button">‹ Home</button><span id="appTitle">Settings</span><button id="appClose" class="close-button">×</button></div>
+            <div class="app-content" id="appContent"></div>
+          </section>
+          <section class="control-center hidden" id="controlCenter">
+            <div class="cc-grabber"></div><div class="cc-grid">
+              <button class="cc-tile active">✈<small>Airplane</small></button><button class="cc-tile active">◉<small>Wi-Fi</small></button><button class="cc-tile">◉<small>Bluetooth</small></button><button class="cc-tile">☾<small>Focus</small></button>
+            </div><div class="cc-slider"><span>☼</span><div><i></i></div></div><div class="cc-slider"><span>♫</span><div><i></i></div></div><button class="cc-done" id="ccDone">Done</button>
+          </section>
+          <div class="home-indicator" id="homeIndicator" title="Go Home"></div>
+        </div>
+      </div>
+      <div class="device-caption"><span id="deviceCaption">iPhone 16 Pro</span><span>·</span><span id="versionCaption">iOS 18</span><span>·</span><span id="screenState">Locked</span></div>
+    </section>
+  </main>
+  <footer><span>ISIPlay iOS Simulator</span><span>Prototype 0.1 · Built for the web</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
