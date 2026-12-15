@@ -388,6 +388,7 @@ function renderFullSettings(){
 }
 function renderSettingsPage(page){
   const content=$("appContent");
+  const toggles=[["airplane","✈","Airplane Mode","Off"],["wifi","◉","Wi-Fi","On"],["bluetooth","ᛒ","Bluetooth","On"],["focus","☾","Focus","Off"]];
   const heading=({display:"Display & Brightness",connectivity:"Connectivity",general:"General",privacy:"Privacy & Security",about:"About"})[page];
   if(!heading)return renderFullSettings();
   const back='<button type="button" class="settings-page-back">‹ Settings</button><h2>'+heading+'</h2>';
