@@ -350,3 +350,51 @@
 .face-id-keypad button{width:43px;height:43px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff13;color:#fff;font:inherit;font-size:15px;cursor:pointer}
 .face-id-keypad button:active{background:#ffffff35}
 .face-id-passcode-panel.accepted .face-id-dots i{background:#68e2a0;border-color:#68e2a0}
+
+
+/* Next feature pack */
+.lock-customize-button{position:absolute;z-index:12;top:47px;right:16px;border:1px solid #ffffff55;border-radius:18px;padding:6px 10px;background:#161a2c66;color:#fff;font-size:9px;backdrop-filter:blur(12px)}
+.lock-studio{position:absolute;z-index:42;inset:52px 12px 18px;padding:16px;border:1px solid #ffffff30;border-radius:22px;background:#171b2aee;color:#fff;backdrop-filter:blur(24px);overflow:auto;font-size:11px}
+.feature-sheet-head{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.feature-sheet-head button,.lock-studio select{border:0;border-radius:9px;padding:8px 12px;background:#ffffff20;color:#fff}
+.lock-studio>label:not(.feature-check){display:flex;justify-content:space-between;align-items:center;margin:16px 0}
+.lock-studio select option{color:#111}
+.feature-check{display:flex;gap:9px;align-items:center;margin:13px 0}
+.feature-note,.assistant-disclaimer,.settings-footnote{font-size:9px;color:#aeb5c8}
+.lock-clock-rounded{font-family:ui-rounded,system-ui,sans-serif;letter-spacing:-6px}
+.lock-clock-bold{font-weight:800;letter-spacing:-5px}
+#lockScreen[data-clock-color="warm"] .lock-time{color:#ffe1c5}
+#lockScreen[data-clock-color="mint"] .lock-time{color:#c9ffe9}
+.assistant-orb{width:86px;height:86px;margin:14px auto;border-radius:50%;display:grid;place-items:center;font-size:40px;color:white;background:conic-gradient(from 20deg,#7dd9ff,#8b78ff,#ff87c7,#7dd9ff);box-shadow:0 0 30px #8b78ff66}
+.assistant-disclaimer{text-align:center}
+.assistant-suggestions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:16px 0}
+.assistant-suggestions button,.home-appearance-tools button,.store-categories button{border:1px solid #dfe2ea;border-radius:12px;padding:9px;background:#fff;color:#343746;font-size:10px}
+.assistant-chat{display:flex;flex-direction:column;gap:8px;max-height:175px;overflow:auto}
+.assistant-user,.assistant-reply{padding:9px 11px;border-radius:13px;max-width:90%;font-size:11px;line-height:1.5}
+.assistant-user{align-self:flex-end;background:#3478e5;color:white}
+.assistant-reply{align-self:flex-start;background:#e8eaf0;color:#252735}
+.assistant-form{display:flex;gap:7px;margin-top:12px}
+.assistant-form input,.store-search{min-width:0;flex:1;padding:10px;border:1px solid #dfe2ea;border-radius:12px;background:#fff;color:#222;font:inherit;font-size:11px}
+.assistant-form button{width:38px;border:0;border-radius:12px;background:#3478e5;color:white}
+.assistant-glyph{background:conic-gradient(#7dd9ff,#8b78ff,#ff87c7,#7dd9ff);color:white}
+.notification-group{margin:10px 0}
+.notification-group-title{display:flex;justify-content:space-between;padding:6px 4px;color:#fff;font-size:10px}
+.notification-card.notification-open{width:100%;display:flex;text-align:left;border:0;cursor:pointer}
+.notification-card.notification-open>span:last-child{flex:1}
+.home-appearance-tools{position:absolute;z-index:4;left:12px;right:12px;bottom:90px;display:flex;gap:5px;justify-content:center;opacity:.0;pointer-events:none;transition:opacity .2s}
+.home-screen:focus-within .home-appearance-tools,.home-screen.editing .home-appearance-tools{opacity:1;pointer-events:auto}
+.home-appearance-tools button{background:#ffffffd9;padding:6px 8px;font-size:8px}
+.home-screen[data-icon-size="compact"] .app-icon .glyph{width:35px;height:35px;font-size:20px}
+.home-screen[data-icon-size="compact"] .app-icon small{font-size:7px}
+.home-screen.hide-app-labels .app-icon small{display:none}
+.home-folder .glyph{background:linear-gradient(145deg,#aab4ca,#65718b);color:white}
+.utility-range{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border-radius:10px;margin:8px 0;color:#343746}
+.utility-range input{width:100%}
+.switcher-clear-all{margin-left:auto;border:0;border-radius:9px;padding:7px 9px;background:#ffffff22;color:white;font-size:9px}
+.store-discovery{margin:12px 0 20px}
+.store-categories{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.store-idea{display:flex;align-items:center;gap:8px;padding:10px;margin:7px 0;border-radius:12px;background:#fff}
+.store-idea-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e9e6ff;color:#6654c9}
+.store-idea>span:nth-child(2){flex:1;min-width:0}
+.store-idea small{display:block;color:#858995;font-size:9px;margin-top:3px}
+.store-idea button{border:0;border-radius:8px;padding:7px;background:#eef0f7;color:#46506a;font-size:9px}
