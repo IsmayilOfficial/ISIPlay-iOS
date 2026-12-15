@@ -27,9 +27,9 @@ $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textCont
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
 let startY=0,touchStartedAt=0,mouseStartedAt=0;const screen=$("screen");
 screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;touchStartedAt=Date.now();},{passive:true});
-screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)showHome();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta>45&&currentApp){if(held>420)showAppSwitcher();else showHome();}},{passive:true});
+screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)showHome();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta< -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}},{passive:true});
 screen.addEventListener("mousedown",e=>{startY=e.clientY;mouseStartedAt=Date.now();});
-screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)showHome();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta>50&&currentApp){if(held>420)showAppSwitcher();else showHome();}});
+screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)showHome();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp){if(held>420)showAppSwitcher();else showHome();}});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
@@ -947,8 +947,6 @@ function ensureAppSwitcher() {
   appSwitcherPanel.addEventListener("click", event => {
     const close = event.target.closest('[data-switcher-action="close"]');
     if (close) { hideAppSwitcher(); return; }
-    const card = event.target.closest("[data-resume-app]");
-    if (card) { const name = card.dataset.resumeApp; hideAppSwitcher(); openApp(name); }
     const remove = event.target.closest("[data-remove-app]");
     if (remove) {
       event.stopPropagation();
@@ -956,7 +954,10 @@ function ensureAppSwitcher() {
       recentSimulatorApps = recentSimulatorApps.filter(item => item !== name);
       storage.set("recent-apps", JSON.stringify(recentSimulatorApps));
       renderAppSwitcher();
+      return;
     }
+    const card = event.target.closest("[data-resume-app]");
+    if (card) { const name = card.dataset.resumeApp; hideAppSwitcher(); openApp(name); }
   });
   return appSwitcherPanel;
 }
