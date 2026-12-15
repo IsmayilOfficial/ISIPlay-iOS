@@ -19,7 +19,7 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 - Interface profile selector (iOS 16, iOS 17, and iOS 18).
 - Touch and mouse gestures for basic navigation.
 
-The app screens are visual simulations. For example, Camera does not access the real camera, Safari does not browse external websites, and Phone does not place calls.
+The app screens are visual simulations. For example, Camera does not access the real camera, Safari opens external websites in a new browser tab, and Phone does not place calls.
 
 ## Run locally
 
@@ -46,7 +46,7 @@ You can also open `index.html` directly, although a local server is recommended.
 ## Roadmap
 
 - [ ] Improve device frame and responsive sizing for more iPhone models.
-- [ ] Add interactive subpages inside Settings.
+- [x] Add interactive Settings subpages for display, connectivity, general, privacy, and about.
 - [ ] Add functional mock app flows and persistent demo data.
 - [x] Add app installation for web-based mini-apps built specifically for this simulator.
 - [ ] Add configurable widgets and a full Home Screen edit mode.
