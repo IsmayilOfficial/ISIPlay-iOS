@@ -655,7 +655,7 @@ renderCalendar=function(){
   if(savedWidgetOrder){savedWidgetOrder.split(",").forEach(key=>{const widget=widgetRoot.querySelector(key==="weather"?".weather-widget":".calendar-widget");if(widget)widgetRoot.appendChild(widget);});}
   syncOrderFromStorage();renderPages();setEditing(false);
   const observer=new MutationObserver(records=>{
-    if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&node.matches?.(".app-icon")))){
+    if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&node.matches?.(".app-icon")&&node.parentElement===appRoot))){
       syncOrderFromStorage();renderPages();
     }
   });
