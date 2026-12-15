@@ -1008,8 +1008,41 @@ function simulateFaceIDUnlock() {
     overlay.innerHTML = '<div class="face-id-card" role="status" aria-live="polite"><div class="face-id-symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 8H13a5 5 0 0 0-5 5v8M43 8h8a5 5 0 0 1 5 5v8M8 43v8a5 5 0 0 0 5 5h8M56 43v8a5 5 0 0 1-5 5h-8M22 26v3m20-3v3M23 42c5 5 13 5 18 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><i></i></div><strong class="face-id-status">Looking for Face ID</strong><small>Keep your face in view</small><button type="button" class="face-id-cancel">Cancel</button></div>';
     screen.appendChild(overlay);
     overlay.querySelector(".face-id-cancel").addEventListener("click", cancelFaceID);
+    const card = overlay.querySelector(".face-id-card");
+    const passcodeLink = document.createElement("button");
+    passcodeLink.type = "button";
+    passcodeLink.className = "face-id-passcode-link";
+    passcodeLink.textContent = "Use Passcode";
+    const passcodePanel = document.createElement("div");
+    passcodePanel.className = "face-id-passcode-panel";
+    passcodePanel.innerHTML = '<div class="face-id-dots" aria-label="Six digit passcode"><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Demo mode · any 6 digits</small><div class="face-id-keypad">' + ["1","2","3","4","5","6","7","8","9","","0","⌫"].map(digit => digit ? '<button type="button" data-passcode-key="' + digit + '">' + digit + '</button>' : '<span></span>').join("") + '</div>';
+    card.append(passcodeLink, passcodePanel);
+    let enteredPasscode = "";
+    const updatePasscodeDots = () => passcodePanel.querySelectorAll(".face-id-dots i").forEach((dot,index)=>dot.classList.toggle("filled",index<enteredPasscode.length));
+    const resetPasscode = () => { enteredPasscode=""; updatePasscodeDots(); };
+    passcodeLink.addEventListener("click", () => {
+      clearTimeout(faceIDTimer);
+      overlay.classList.remove("face-id-scanning");
+      overlay.classList.add("face-id-passcode-mode");
+      overlay.querySelector(".face-id-status").textContent = "Enter Passcode";
+      resetPasscode();
+    });
+    passcodePanel.querySelectorAll("[data-passcode-key]").forEach(key => key.addEventListener("click", () => {
+      const value=key.dataset.passcodeKey;
+      if(value==="⌫") enteredPasscode=enteredPasscode.slice(0,-1);
+      else if(enteredPasscode.length<6) enteredPasscode+=value;
+      updatePasscodeDots();
+      if(enteredPasscode.length===6){
+        overlay.querySelector(".face-id-status").textContent="Passcode accepted";
+        passcodePanel.classList.add("accepted");
+        faceIDTimer=setTimeout(()=>{faceIDScanning=false;overlay.classList.remove("visible","face-id-passcode-mode");showHome();},450);
+      }
+    }));
+    overlay._resetPasscode = resetPasscode;
   }
-  overlay.classList.remove("face-id-success");
+  overlay.classList.remove("face-id-success", "face-id-passcode-mode");
+  overlay.querySelector(".face-id-passcode-panel")?.classList.remove("accepted");
+  overlay._resetPasscode?.();
   overlay.classList.add("visible", "face-id-scanning");
   overlay.querySelector(".face-id-status").textContent = "Looking for Face ID";
   clearTimeout(faceIDTimer);
