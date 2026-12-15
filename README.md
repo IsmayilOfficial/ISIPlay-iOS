@@ -2,7 +2,28 @@
 
 A browser-based, interactive **virtual iPhone interface**. The current prototype recreates the look and basic interactions of an iPhone home screen; it is not Apple's iOS Simulator and does not run native IPA apps or Apple's private iOS frameworks.
 
-## Community Mini App Marketplace\n\n- Discover and install curated starter mini-apps by category.\n- Search the starter catalogue and add apps directly to the virtual iPhone Home Screen.\n- Generate portable share links for installed mini-apps; recipients can import them automatically or paste the link into the Marketplace.\n- Submit share links for community catalogue review through the public GitHub repository.\n- Shared HTML apps run in an isolated sandbox; external web apps remain subject to the destination site's embedding restrictions.\n- This is a client-side beta: share links carry the app package, while a central hosted marketplace feed and automated publishing backend are future infrastructure work.\n\n## Current prototype
+## Community Mini App Marketplace
+
+- Discover and install curated starter mini-apps by category.
+- Search the starter catalogue and add apps directly to the virtual iPhone Home Screen.
+- Generate portable share links for installed mini-apps; recipients can import them automatically or paste the link into the Marketplace.
+- Submit share links for community catalogue review through the public GitHub repository.
+- Shared HTML apps run in an isolated sandbox; external web apps remain subject to the destination site's embedding restrictions.
+- Supabase Creator Network adds optional hosted accounts, creator profiles, a shared catalogue, publishing, downloads and ratings after project setup.
+
+## Supabase Creator Network
+
+The hosted community features require a Supabase project. To enable them:
+
+1. Create a project at https://supabase.com.
+2. Run `supabase/schema.sql` in the project's SQL Editor.
+3. Copy the Project URL and publishable (or legacy anon) key from Project Settings → API. Never use a service-role/secret key in browser code.
+4. Open ISIPlay → App Store → Creator Network → Account and connect the project.
+5. Create an account, confirm your email if required, sign in, then publish a mini-app from the Publish tab.
+
+This integration includes email/password authentication, creator profiles, a shared public catalogue, publishing, download counts, and one rating per user per app. Supabase must be configured before these shared features become live. Moderation, abuse reporting, and production-scale asset storage remain future work.
+
+## Current prototype
 
 - First-run setup assistant for device profile, interface version, region and wallpaper.
 - Smooth app open/close transitions with reduced-motion preference support.
@@ -24,7 +45,8 @@ A browser-based, interactive **virtual iPhone interface**. The current prototype
 - Mini App Store for installing and removing HTTP/HTTPS web mini-apps, with restricted iframe sandboxing.
 - Four customizable wallpapers for the Lock Screen and Home Screen.
 - Drag-and-drop Home Screen icon rearrangement with saved order.
-- Home Screen edit mode with multiple pages, movable widgets, and saved layout.\n- App Switcher with recent-app cards, resume/close actions, close-all control, and swipe-up-and-hold gesture.
+- Home Screen edit mode with multiple pages, movable widgets, and saved layout.
+- App Switcher with recent-app cards, resume/close actions, close-all control, and swipe-up-and-hold gesture.
 - Lock Screen Studio with saved clock styles, colors, date visibility, and quick-action visibility.
 - Grouped Notification Center with actionable simulator-app shortcuts.
 - Siri-style local assistant for basic simulator commands; it does not call a remote AI service.
@@ -70,7 +92,8 @@ You can also open `index.html` directly, although a local server is recommended.
 - [x] Add app installation for web-based mini-apps built specifically for this simulator.
 - [x] Add configurable widget visibility/order and Home Screen edit mode.
 - [x] Add Spotlight Search and keyboard shortcut.
-- [ ] Expand accessibility and keyboard navigation.\n- [x] Add recent-app App Switcher and gesture navigation.
+- [ ] Expand accessibility and keyboard navigation.
+- [x] Add recent-app App Switcher and gesture navigation.
 - [ ] Add automated browser tests.
 - [ ] Evaluate optional hosting and deployment.
 
