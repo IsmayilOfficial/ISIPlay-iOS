@@ -529,3 +529,137 @@ renderCalendar=function(){
   const form=$("appContent").querySelector(".calendar-add");
   if(form)form.addEventListener("submit",()=>{const value=form.elements.event.value.trim();if(value)addSimulatorNotification("Calendar","Event added: "+value);});
 };
+
+
+// Home Screen editor: app pages, touch-friendly move controls, and widget layout.
+(function initHomeScreenEditor(){
+  const homeRoot=$("homeScreen"),appRoot=$("appGrid"),widgetRoot=homeRoot.querySelector(".widgets");
+  if(!homeRoot||!appRoot||!widgetRoot)return;
+  let editing=false,activePage=0;
+  const pageSize=8;
+  const toolbar=document.createElement("div");
+  toolbar.className="home-edit-toolbar";
+  toolbar.innerHTML='<span class="home-page-title">Home Screen</span><button type="button" class="home-edit-toggle">Edit</button>';
+  homeRoot.insertBefore(toolbar,widgetRoot);
+  const pageNav=document.createElement("div");
+  pageNav.className="home-page-nav";
+  pageNav.innerHTML='<button type="button" class="home-page-prev" aria-label="Previous page">‹</button><div class="home-page-dots"></div><button type="button" class="home-page-next" aria-label="Next page">›</button>';
+  homeRoot.insertBefore(pageNav,homeRoot.querySelector(".dock"));
+  const widgetTools=document.createElement("div");
+  widgetTools.className="widget-edit-tools";
+  widgetRoot.after(widgetTools);
+  const getIcons=()=>[...appRoot.querySelectorAll(".app-page .app-icon, :scope > .app-icon")];
+  function orderIcons(){
+    return getIcons().sort((x,y)=>Number(x.dataset.homeOrder||0)-Number(y.dataset.homeOrder||0));
+  }
+  function saveOrder(){
+    const ids=getIcons().map((el,i)=>{el.dataset.homeOrder=String(i);return el.dataset.app;});
+    storage.set("icon-order",ids.join(","));
+  }
+  function syncOrderFromStorage(){
+    const ids=storage.get("icon-order","");
+    if(!ids)return;
+    const map=new Map(getIcons().map(el=>[el.dataset.app,el]));
+    const ordered=ids.split(",").map(id=>map.get(id)).filter(Boolean);
+    getIcons().forEach(el=>{if(!ordered.includes(el))ordered.push(el);});
+    ordered.forEach((el,i)=>{el.dataset.homeOrder=String(i);});
+    ordered.forEach(el=>appRoot.appendChild(el));
+  }
+  function decorateIcons(){
+    getIcons().forEach(icon=>{
+      icon.draggable=editing;
+      let controls=icon.querySelector(".home-icon-tools");
+      if(!controls){
+        controls=document.createElement("span");controls.className="home-icon-tools";
+        controls.innerHTML='<button type="button" data-icon-move="-1" aria-label="Move app left">‹</button><button type="button" data-icon-move="1" aria-label="Move app right">›</button>';
+        icon.appendChild(controls);
+      }
+      controls.hidden=!editing;
+    });
+  }
+  function renderPages(){
+    const icons=getIcons();
+    const existing=[...appRoot.querySelectorAll(".app-page")];
+    existing.forEach(page=>page.remove());
+    icons.forEach(icon=>icon.remove());
+    const pages=[];
+    for(let i=0;i<icons.length;i+=pageSize){
+      const page=document.createElement("div");page.className="app-page";
+      page.dataset.page=String(pages.length);
+      icons.slice(i,i+pageSize).forEach(icon=>page.appendChild(icon));
+      appRoot.appendChild(page);pages.push(page);
+    }
+    if(!pages.length){const page=document.createElement("div");page.className="app-page";appRoot.appendChild(page);pages.push(page);}
+    activePage=Math.max(0,Math.min(activePage,pages.length-1));
+    pages.forEach((page,i)=>page.classList.toggle("active",i===activePage));
+    pageNav.querySelector(".home-page-dots").innerHTML=pages.map((_,i)=>'<button type="button" class="home-page-dot '+(i===activePage?"active":"")+'" data-page-index="'+i+'" aria-label="Go to page '+(i+1)+'"></button>').join("");
+    toolbar.querySelector(".home-page-title").textContent="Home Screen · "+(activePage+1)+"/"+pages.length;
+    pageNav.querySelector(".home-page-prev").disabled=activePage===0;
+    pageNav.querySelector(".home-page-next").disabled=activePage===pages.length-1;
+    decorateIcons();
+  }
+  function setEditing(value){
+    editing=value;homeRoot.classList.toggle("home-editing",editing);
+    toolbar.querySelector(".home-edit-toggle").textContent=editing?"Done":"Edit";
+    widgetTools.innerHTML=editing?'<span>Widgets</span><button type="button" data-widget-move="-1" aria-label="Move widgets left">‹</button><button type="button" data-widget-move="1" aria-label="Move widgets right">›</button><button type="button" class="widget-visibility">Hide widgets</button>':'';
+    const hidden=storage.get("widgets-hidden","0")==="1";
+    widgetRoot.classList.toggle("widgets-hidden",hidden);
+    if(editing)widgetTools.querySelector(".widget-visibility").textContent=hidden?"Show widgets":"Hide widgets";
+    decorateIcons();
+  }
+  function moveIcon(icon,direction){
+    const icons=getIcons(),index=icons.indexOf(icon),target=index+direction;
+    if(index<0||target<0||target>=icons.length)return;
+    [icons[index],icons[target]]=[icons[target],icons[index]];
+    icons.forEach((el,i)=>appRoot.appendChild(el));
+    activePage=Math.floor(target/pageSize);saveOrder();renderPages();
+  }
+  toolbar.querySelector(".home-edit-toggle").addEventListener("click",()=>setEditing(!editing));
+  pageNav.addEventListener("click",event=>{
+    const dot=event.target.closest("[data-page-index]");
+    if(dot){activePage=Number(dot.dataset.pageIndex);renderPages();return;}
+    if(event.target.closest(".home-page-prev"))activePage=Math.max(0,activePage-1);
+    if(event.target.closest(".home-page-next"))activePage=Math.min(Math.ceil(getIcons().length/pageSize)-1,activePage+1);
+    renderPages();
+  });
+  appRoot.addEventListener("click",event=>{
+    const move=event.target.closest("[data-icon-move]");
+    if(!move||!editing)return;
+    event.preventDefault();event.stopPropagation();
+    moveIcon(move.closest(".app-icon"),Number(move.dataset.iconMove));
+  });
+  appRoot.addEventListener("dragstart",event=>{
+    const icon=event.target.closest(".app-icon");
+    if(!editing||!icon){event.preventDefault();return;}
+    event.dataTransfer.setData("text/plain",icon.dataset.app);
+    event.dataTransfer.effectAllowed="move";
+  });
+  appRoot.addEventListener("dragover",event=>{if(editing&&event.target.closest(".app-icon"))event.preventDefault();});
+  appRoot.addEventListener("drop",event=>{
+    if(!editing)return;
+    const target=event.target.closest(".app-icon"),id=event.dataTransfer.getData("text/plain");
+    const source=getIcons().find(el=>el.dataset.app===id);
+    if(!target||!source||target===source)return;
+    event.preventDefault();
+    const r=target.getBoundingClientRect();
+    target.parentElement.insertBefore(source,event.clientY>r.top+r.height/2?target.nextSibling:target);
+    const icons=getIcons();icons.forEach((el,i)=>el.dataset.homeOrder=String(i));
+    activePage=Number(target.closest(".app-page").dataset.page)||0;saveOrder();renderPages();
+  });
+  widgetTools.addEventListener("click",event=>{
+    const move=event.target.closest("[data-widget-move]");
+    if(move){const widgets=[...widgetRoot.children],direction=Number(move.dataset.widgetMove);if(direction<0)widgetRoot.insertBefore(widgets[1],widgets[0]);else widgetRoot.insertBefore(widgets[0],widgets[1]);storage.set("widget-order",[...widgetRoot.children].map(x=>x.classList.contains("weather-widget")?"weather":"calendar").join(","));return;}
+    if(event.target.closest(".widget-visibility")){const hide=!widgetRoot.classList.contains("widgets-hidden");widgetRoot.classList.toggle("widgets-hidden",hide);storage.set("widgets-hidden",hide?"1":"0");event.target.textContent=hide?"Show widgets":"Hide widgets";}
+  });
+  const savedWidgetOrder=storage.get("widget-order","");
+  if(savedWidgetOrder){savedWidgetOrder.split(",").forEach(key=>{const widget=widgetRoot.querySelector(key==="weather"?".weather-widget":".calendar-widget");if(widget)widgetRoot.appendChild(widget);});}
+  syncOrderFromStorage();renderPages();setEditing(false);
+  const observer=new MutationObserver(records=>{
+    if(records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&node.matches?.(".app-icon")))){
+      syncOrderFromStorage();renderPages();
+    }
+  });
+  observer.observe(appRoot,{childList:true});
+  const originalShowHome=showHome;
+  showHome=function(){originalShowHome();setEditing(false);};
+})();
