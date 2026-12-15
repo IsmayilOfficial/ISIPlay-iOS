@@ -1,0 +1,10 @@
+{
+  "name": "ISIPlay iOS Simulator",
+  "short_name": "ISIPlay iOS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "description": "An interactive browser-based virtual iPhone simulator."
+}
