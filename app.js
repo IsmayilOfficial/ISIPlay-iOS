@@ -1409,3 +1409,121 @@ function cancelFaceID() {
     content.insertAdjacentHTML("beforeend",'<div class="settings-row"><span>Region</span><b>'+safe(read("region","Azerbaijan"))+'</b></div>');
   };
 })();
+
+
+/* ISIPlay Community Mini-App Marketplace
+   Shareable app packages + curated starter catalogue.
+   Community publishing uses share links and GitHub Discussions/issues as a lightweight,
+   transparent submission channel; no private API keys or server credentials are embedded. */
+(function initCommunityMiniApps(){
+  const marketplaceCatalog = [
+    {id:"starter-habit",name:"Habit Tracker",category:"Productivity",icon:"✓",description:"A tiny daily habit checklist.",accent:"#7c6be8",body:"Today's habits\\n\\n☐ Drink water\\n☐ Read for 15 minutes\\n☐ Take a short walk\\n☐ Plan tomorrow"},
+    {id:"starter-focus",name:"Focus Timer",category:"Productivity",icon:"◷",description:"A simple focus-session companion.",accent:"#3b82f6",body:"FOCUS MODE\\n\\nChoose one task. Set a 25-minute focus session. Take a 5-minute break. Repeat."},
+    {id:"starter-study",name:"Study Cards",category:"Learning",icon:"✎",description:"A compact space for study notes.",accent:"#16a085",body:"STUDY CARDS\\n\\nQuestion: What is one thing you want to learn today?\\n\\nAnswer: Write your answer here and review it later."},
+    {id:"starter-links",name:"Quick Links",category:"Tools",icon:"↗",description:"A personal launchpad for useful sites.",accent:"#e58a36",body:"QUICK LINKS\\n\\nAdd your favourite websites to the browser version of this mini-app."},
+    {id:"starter-journal",name:"Daily Journal",category:"Lifestyle",icon:"✧",description:"A quiet place for a daily reflection.",accent:"#c16b91",body:"TODAY I FEEL…\\n\\nOne good thing that happened:\\n\\nSomething I learned:\\n\\nTomorrow I want to…"}
+  ];
+  const b64encode = value => {
+    const bytes = new TextEncoder().encode(value);let binary="";
+    bytes.forEach(byte=>binary+=String.fromCharCode(byte));
+    return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+  };
+  const b64decode = value => {
+    const base=value.replace(/-/g,"+").replace(/_/g,"/");
+    const binary=atob(base+"=".repeat((4-base.length%4)%4));
+    return new TextDecoder().decode(Uint8Array.from(binary,ch=>ch.charCodeAt(0)));
+  };
+  function makeStarter(item){
+    const esc=escapeHTML;
+    const html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style>body{font:16px system-ui;padding:22px;color:#202333;background:#f7f8fc}h1{color:'+item.accent+'}main{padding:18px;border-radius:16px;background:white;white-space:pre-wrap;line-height:1.65;box-shadow:0 8px 25px #17213b12}</style><h1>'+esc(item.name)+'</h1><main>'+esc(item.body)+'</main><p>Made with ISIPlay Mini App Studio</p>';
+    return html;
+  }
+  function appPackage(item){
+    const pkg={v:1,name:String(item.name||"Shared Mini App").slice(0,28),html:item.html||"",url:item.url||"",kind:item.local?"html":"web"};
+    return b64encode(JSON.stringify(pkg));
+  }
+  function makeShareUrl(item){
+    const url=new URL(location.href);url.hash="miniapp="+appPackage(item);return url.href;
+  }
+  function installPackage(pkg){
+    if(!pkg||pkg.v!==1||typeof pkg.name!=="string"||pkg.name.length>28)return false;
+    const id="mini-local-shared-"+Date.now().toString(36);
+    let item;
+    if(pkg.kind==="web"&&typeof pkg.url==="string"){
+      let parsed;try{parsed=new URL(pkg.url);}catch{return false;}
+      if(!["https:","http:"].includes(parsed.protocol))return false;
+      item={id,name:pkg.name,url:parsed.href};
+    }else{
+      if(typeof pkg.html!=="string"||pkg.html.length>16000)return false;
+      item={id,name:pkg.name,html:pkg.html,local:true};
+    }
+    const list=installedMiniApps();list.push(item);storage.set("mini-apps",JSON.stringify(list));
+    addMiniAppIcon(item);addSimulatorNotification("Shared mini-app installed",item.name+" was added to your Home Screen.");
+    return true;
+  }
+  function renderCommunityMarketplace(){
+    const content=$("appContent");
+    const section=document.createElement("section");section.className="community-marketplace";
+    const installed=installedMiniApps();
+    section.innerHTML='<div class="marketplace-heading"><div><span class="marketplace-kicker">ISIPLAY COMMUNITY</span><h3>Mini App Marketplace</h3><p>Discover starter apps, install them, and share your own creations.</p></div><span class="marketplace-mark">✦</span></div><div class="marketplace-tabs"><button type="button" class="active" data-market-tab="discover">Discover</button><button type="button" data-market-tab="publish">Publish</button></div><div data-market-view="discover"><div class="marketplace-search-wrap"><input class="marketplace-search" type="search" placeholder="Search mini-apps…" aria-label="Search mini-apps"></div><div class="marketplace-categories"><button type="button" class="active" data-category="All">All</button><button type="button" data-category="Productivity">Productivity</button><button type="button" data-category="Learning">Learning</button><button type="button" data-category="Tools">Tools</button><button type="button" data-category="Lifestyle">Lifestyle</button></div><div class="marketplace-cards"></div><div class="marketplace-import"><b>Have a mini-app link?</b><p>Paste a share link from another ISIPlay creator to install it.</p><input type="url" placeholder="https://…#miniapp=…" aria-label="Mini-app share link"><button type="button" data-import-share>Install shared app</button></div></div><div data-market-view="publish" class="hidden"><div class="publish-intro"><b>Share your creation</b><p>Choose one of your installed mini-apps to create a portable share link. Anyone with the link can import it.</p></div><label class="marketplace-field">Your mini-app<select data-publish-app></select></label><button type="button" class="marketplace-primary" data-create-share>Generate share link</button><div class="share-result hidden"><textarea readonly rows="3" aria-label="Share link"></textarea><button type="button" data-copy-share>Copy link</button><a target="_blank" rel="noopener noreferrer" href="https://github.com/IsmayilOfficial/ISIPlay-iOS/issues/new?title=Mini%20App%20Marketplace%20submission&body=Share%20link%3A%20">Submit to community catalogue ↗</a></div><p class="marketplace-note">Publishing creates a shareable link; it does not upload your app to a central server. Community catalogue submissions can be reviewed through the project repository.</p></div><p class="marketplace-footer">Beta marketplace · Only install mini-apps from people you trust. Shared HTML runs in an isolated sandbox.</p>';
+    const contentAnchor=content.querySelector(".miniapp-developer")||content.querySelector(".miniapp-install");
+    if(contentAnchor)content.insertBefore(section,contentAnchor);else content.appendChild(section);
+    let activeCategory="All";
+    const cards=section.querySelector(".marketplace-cards");
+    function paintCards(){
+      const q=section.querySelector(".marketplace-search").value.trim().toLowerCase();
+      const results=marketplaceCatalog.filter(x=>(activeCategory==="All"||x.category===activeCategory)&&(!q||(x.name+" "+x.description+" "+x.category).toLowerCase().includes(q)));
+      cards.innerHTML=results.map(item=>'<article class="marketplace-card"><span class="marketplace-app-icon" style="--app-accent:'+item.accent+'">'+escapeHTML(item.icon)+'</span><div class="marketplace-card-copy"><b>'+escapeHTML(item.name)+'</b><small>'+escapeHTML(item.category)+' · Starter app</small><p>'+escapeHTML(item.description)+'</p></div><button type="button" data-install-starter="'+item.id+'">Get</button></article>').join("")||'<p class="empty-state">No mini-apps match your search.</p>';
+      cards.querySelectorAll("[data-install-starter]").forEach(button=>button.addEventListener("click",()=>{
+        const source=marketplaceCatalog.find(x=>x.id===button.dataset.installStarter);if(!source)return;
+        if(installedMiniApps().some(x=>x.catalogId===source.id)){simulatorToast("Already installed");return;}
+        const item={id:"mini-local-"+source.id+"-"+Date.now().toString(36),name:source.name,html:makeStarter(source),local:true,catalogId:source.id};
+        const list=installedMiniApps();list.push(item);storage.set("mini-apps",JSON.stringify(list));addMiniAppIcon(item);addSimulatorNotification("Mini-app installed",item.name+" is ready on your Home Screen.");button.textContent="Added";button.disabled=true;
+      }));
+    }
+    section.querySelectorAll("[data-market-tab]").forEach(button=>button.addEventListener("click",()=>{
+      section.querySelectorAll("[data-market-tab]").forEach(b=>b.classList.toggle("active",b===button));
+      section.querySelectorAll("[data-market-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.marketView!==button.dataset.marketTab));
+      if(button.dataset.marketTab==="publish")paintPublishSelect();
+    }));
+    section.querySelectorAll("[data-category]").forEach(button=>button.addEventListener("click",()=>{
+      activeCategory=button.dataset.category;section.querySelectorAll("[data-category]").forEach(b=>b.classList.toggle("active",b===button));paintCards();
+    }));
+    section.querySelector(".marketplace-search").addEventListener("input",paintCards);
+    function paintPublishSelect(){
+      const select=section.querySelector("[data-publish-app]"),apps=installedMiniApps();
+      select.innerHTML=apps.map(item=>'<option value="'+escapeHTML(item.id)+'">'+escapeHTML(item.name)+'</option>').join("");
+      if(!apps.length)select.innerHTML='<option value="">No installed mini-apps yet</option>';
+    }
+    section.querySelector("[data-create-share]").addEventListener("click",()=>{
+      const item=installedMiniApps().find(x=>x.id===section.querySelector("[data-publish-app]").value);
+      if(!item)return simulatorToast("Install or create a mini-app first");
+      if(!item.local&&!item.url)return simulatorToast("This mini-app cannot be shared");
+      const link=makeShareUrl(item),result=section.querySelector(".share-result");
+      result.classList.remove("hidden");result.querySelector("textarea").value=link;
+      const submit=result.querySelector("a");submit.href="https://github.com/IsmayilOfficial/ISIPlay-iOS/issues/new?title="+encodeURIComponent("Mini App Marketplace submission: "+item.name)+"&body="+encodeURIComponent("Mini-app share link:\\n"+link+"\\n\\nPlease review this submission for the ISIPlay community catalogue.");
+    });
+    section.querySelector("[data-copy-share]").addEventListener("click",async()=>{
+      const value=section.querySelector(".share-result textarea").value;
+      try{await navigator.clipboard.writeText(value);simulatorToast("Share link copied");}
+      catch{section.querySelector(".share-result textarea").focus();section.querySelector(".share-result textarea").select();simulatorToast("Select and copy the link");}
+    });
+    section.querySelector("[data-import-share]").addEventListener("click",()=>{
+      const raw=section.querySelector(".marketplace-import input").value.trim();let hash;
+      try{const url=new URL(raw);hash=new URLSearchParams(url.hash.slice(1)).get("miniapp");}catch{return simulatorToast("Enter a valid ISIPlay share link");}
+      if(!hash)return simulatorToast("This link does not contain an ISIPlay mini-app");
+      try{const pkg=JSON.parse(b64decode(hash));if(installPackage(pkg)){simulatorToast("Shared mini-app installed");section.querySelector(".marketplace-import input").value="";}else simulatorToast("This mini-app link is invalid or unsupported");}
+      catch{simulatorToast("Could not read this mini-app link");}
+    });
+    paintCards();
+  }
+  const priorMarketplaceRender=renderAppStore;
+  renderAppStore=function(){priorMarketplaceRender();renderCommunityMarketplace();};
+  // Auto-import a shared app when a recipient opens a generated URL.
+  if(location.hash.startsWith("#miniapp=")){
+    try{
+      const pkg=JSON.parse(b64decode(location.hash.slice(9)));
+      if(installPackage(pkg)){history.replaceState(null,"",location.pathname+location.search);simulatorToast("Shared mini-app added to your Home Screen");}
+    }catch{}
+  }
+})();
