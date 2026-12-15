@@ -907,8 +907,10 @@ renderPhone = function() {
     callButton.addEventListener("click", () => {
       const number = content.querySelector(".dial-display")?.textContent;
       if (number && number !== "Enter a number") {
-        startIslandIncomingCall(number);
-        simulatorToast("Simulated call request · Use Dynamic Island to answer");
+        islandCallNumber = number;
+        islandExpanded = true;
+        startIslandCall();
+        simulatorToast("Simulated call connected · End it from Dynamic Island");
       }
     });
   }
