@@ -1426,7 +1426,7 @@ function cancelFaceID() {
   const b64encode = value => {
     const bytes = new TextEncoder().encode(value);let binary="";
     bytes.forEach(byte=>binary+=String.fromCharCode(byte));
-    return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+    return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   };
   const b64decode = value => {
     const base=value.replace(/-/g,"+").replace(/_/g,"/");
