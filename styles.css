@@ -270,3 +270,31 @@
 .notification-card[data-open-app]{cursor:pointer;transition:background .15s,transform .15s}
 .notification-card[data-open-app]:active{background:#ffffff30;transform:scale(.985)}
 .notification-card[data-open-app]:focus-visible{outline:2px solid #8bb8ff;outline-offset:2px}
+
+
+/* Interactive Dynamic Island live activities */
+.dynamic-island{z-index:30;min-width:91px;min-height:26px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:#fff;transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),border-radius .25s,top .25s;box-shadow:0 2px 8px #0005}
+.dynamic-island:focus-visible{outline:2px solid #9fc5ff;outline-offset:3px}
+.dynamic-island.island-expanded{top:8px;width:min(265px,calc(100% - 42px));height:86px;min-height:86px;border-radius:23px;padding:8px 12px;box-sizing:border-box;display:block}
+.island-compact{height:100%;display:flex;align-items:center;justify-content:center;gap:7px;font-size:9px;font-weight:650;letter-spacing:.1px}
+.island-music-compact{justify-content:space-between;padding:0 8px}
+.island-mini-art,.island-track-art{display:grid;place-items:center;background:linear-gradient(145deg,#6487bc,#9a6db2);color:#fff;border-radius:7px}
+.island-mini-art{width:17px;height:17px;font-size:11px}
+.island-equalizer{height:13px;display:flex;align-items:center;gap:2px}
+.island-equalizer i{width:2px;height:6px;border-radius:2px;background:#80dfa9;animation:island-wave .55s ease-in-out infinite alternate}
+.island-equalizer i:nth-child(2){height:12px;animation-delay:.2s}.island-equalizer i:nth-child(3){height:8px;animation-delay:.35s}
+@keyframes island-wave{to{transform:scaleY(.35)}}
+.island-expanded-content{height:100%;display:flex;align-items:center;gap:9px}
+.island-track-art,.island-caller-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:10px;font-size:21px}
+.island-track-copy,.island-call-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.island-track-copy b,.island-call-copy b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.island-track-copy small,.island-call-copy small{font-size:8px;color:#aeb5c3;white-space:nowrap}
+.island-music-actions{display:flex;align-items:center;gap:3px}
+.island-music-actions button,.island-idle-content button{border:0;background:transparent;color:#fff;padding:6px;font-size:12px;cursor:pointer}
+.island-call-dot{width:7px;height:7px;border-radius:50%;background:#43d17c;box-shadow:0 0 8px #43d17c}
+.island-caller-avatar{display:grid;place-items:center;background:#273f35;color:#7ee3a6}
+.island-decline,.island-accept{width:30px;height:30px;border:0;border-radius:50%;color:#fff;font-size:15px;background:#e6535d;cursor:pointer}
+.island-accept{background:#2dbd72}.island-end-call{width:auto;border-radius:16px;padding:7px 10px;font-size:9px}
+.island-idle-content{justify-content:flex-start;padding-left:8px}.island-idle-content span{font-size:11px;font-weight:700}.island-idle-content small{font-size:9px;color:#9ea6b5}
+.simulate-incoming-call{display:block;width:100%;margin:12px 0;border:1px solid #d9e2f1;border-radius:12px;background:#eef3fb;color:#35445e;padding:11px;font-size:11px;cursor:pointer}
+.sim-dark .simulate-incoming-call{background:#252a35;color:#e9edf5;border-color:#414858}
