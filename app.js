@@ -782,24 +782,16 @@ renderCalendar=function(){
       const range=document.createElement("input");
       range.type="range";range.min="0";range.max="100";range.step="1";
       range.className="cc-range";range.setAttribute("aria-label",index===0?"Screen brightness":"Media volume");
-      range.value=storage.get(index===0?"brightness":"media-volume",index===0?"85":"65");
+      range.value=storage.get(index===0?"brightness":"media-volume",index===0?"100":"65");
+      const updateFill=()=>range.style.setProperty("--range-fill",range.value+"%");updateFill();
       row.querySelector("div")?.replaceWith(range);
       if(label)label.textContent=index===0?"☼":"♫";
       range.addEventListener("input",()=>{
+        updateFill();
         if(index===0){
           storage.set("brightness",range.value);
           if(typeof applyBrightness==="function")applyBrightness();
         }else storage.set("media-volume",range.value);
-      });
-    });
-    const tileNames=["airplane","wifi","bluetooth","focus"];
-    ccRoot.querySelectorAll(".cc-tile").forEach((tile,index)=>{
-      const key=tileNames[index];if(!key)return;
-      tile.addEventListener("click",()=>{
-        const fallback=key==="wifi"||key==="bluetooth"?"On":"Off";
-        const next=storage.get(key,fallback)==="On"?"Off":"On";
-        storage.set(key,next);
-        if(typeof syncControlCenter==="function")syncControlCenter();
       });
     });
   }
