@@ -483,7 +483,7 @@ function openMiniApp(id){
 }
 const openAppWithMiniApps=openApp;
 openApp=function(name){
-  if(name==="appstore"){openAppWithMiniApps(name);renderAppStore();return;}
+  if(name==="appstore"){if(musicTick){clearInterval(musicTick);musicTick=null;}showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent="App Store";$("screenState").textContent="App Store";currentApp="appstore";renderAppStore();applyAppTheme();return;}
   if(String(name).startsWith("mini-")){openMiniApp(name);return;}
   openAppWithMiniApps(name);
 };
