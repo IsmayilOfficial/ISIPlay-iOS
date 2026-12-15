@@ -663,3 +663,63 @@ renderCalendar=function(){
   const originalShowHome=showHome;
   showHome=function(){originalShowHome();setEditing(false);};
 })();
+
+
+// Spotlight Search: quickly find and launch installed simulator apps.
+(function initSpotlightSearch(){
+  const homeRoot=$("homeScreen"),appRoot=$("appGrid"),toolbar=homeRoot?.querySelector(".home-edit-toolbar");
+  if(!homeRoot||!appRoot||!toolbar)return;
+  const searchButton=document.createElement("button");
+  searchButton.type="button";searchButton.className="home-search-toggle";searchButton.textContent="⌕ Search";
+  searchButton.setAttribute("aria-label","Open Spotlight Search");
+  toolbar.insertBefore(searchButton,toolbar.querySelector(".home-edit-toggle"));
+  const panel=document.createElement("section");
+  panel.className="spotlight-panel hidden";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label","Spotlight Search");
+  panel.innerHTML='<form class="spotlight-form"><span aria-hidden="true">⌕</span><input type="search" class="spotlight-input" placeholder="Search apps" autocomplete="off" aria-label="Search installed apps"><button type="button" class="spotlight-dismiss" aria-label="Close search">×</button></form><div class="spotlight-results" role="listbox"></div><p class="spotlight-hint">Search installed apps · Press Enter to search the web</p>';
+  homeRoot.appendChild(panel);
+  const input=panel.querySelector(".spotlight-input"),results=panel.querySelector(".spotlight-results");
+  function close(){panel.classList.add("hidden");input.value="";results.replaceChildren();}
+  function open(){if(homeRoot.classList.contains("hidden"))return;panel.classList.remove("hidden");render("");input.focus();}
+  function installed(){
+    return [...appRoot.querySelectorAll(".app-icon[data-app]")].map(button=>({
+      id:button.dataset.app,
+      name:button.querySelector("small")?.textContent?.trim()||button.dataset.app,
+      glyph:button.querySelector(".glyph")?.textContent?.trim()||"▦",
+      className:button.querySelector(".glyph")?.className||"glyph blue"
+    }));
+  }
+  function render(query){
+    const q=query.trim().toLocaleLowerCase();
+    const matches=installed().filter(item=>!q||item.name.toLocaleLowerCase().includes(q)||item.id.toLocaleLowerCase().includes(q)).slice(0,9);
+    results.replaceChildren();
+    matches.forEach(item=>{
+      const button=document.createElement("button");button.type="button";button.className="spotlight-result";button.dataset.spotlightApp=item.id;button.setAttribute("role","option");
+      const glyph=document.createElement("span");glyph.className=item.className;glyph.textContent=item.glyph;
+      const label=document.createElement("span");label.textContent=item.name;
+      const arrow=document.createElement("small");arrow.textContent="›";
+      button.append(glyph,label,arrow);results.appendChild(button);
+    });
+    if(!matches.length){const empty=document.createElement("p");empty.className="spotlight-empty";empty.textContent=q?"No matching apps. Press Enter to search the web.":"No apps available.";results.appendChild(empty);}
+  }
+  searchButton.addEventListener("click",open);
+  panel.querySelector(".spotlight-dismiss").addEventListener("click",close);
+  panel.addEventListener("click",event=>{if(event.target===panel)close();});
+  input.addEventListener("input",()=>render(input.value));
+  panel.querySelector(".spotlight-form").addEventListener("submit",event=>{
+    event.preventDefault();const query=input.value.trim();if(!query)return;
+    const first=installed().find(item=>item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())||item.id.toLocaleLowerCase()===query.toLocaleLowerCase());
+    if(first){close();openApp(first.id);}else window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank","noopener,noreferrer");
+  });
+  results.addEventListener("click",event=>{
+    const button=event.target.closest("[data-spotlight-app]");if(!button)return;
+    const id=button.dataset.spotlightApp;close();openApp(id);
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&!panel.classList.contains("hidden")){close();return;}
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"&&!homeRoot.classList.contains("hidden")){
+      event.preventDefault();open();
+    }
+  });
+  const originalShowHomeForSpotlight=showHome;
+  showHome=function(){originalShowHomeForSpotlight();close();};
+})();
