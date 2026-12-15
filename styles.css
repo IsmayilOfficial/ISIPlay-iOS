@@ -334,3 +334,19 @@
 @keyframes face-id-pulse{to{transform:scale(1.08);border-color:#82c8ff;box-shadow:0 0 30px #478dff75}}
 @keyframes face-id-scan{from{transform:translateY(-22px)}to{transform:translateY(22px)}}
 @media(prefers-reduced-motion:reduce){.face-id-overlay,.face-id-symbol i,.face-id-scanning .face-id-symbol:after{animation:none;transition:none}}
+
+
+/* Optional passcode fallback for the simulated Face ID screen. */
+.face-id-passcode-link{border:0;background:transparent;color:#a9caff;font:inherit;font-size:10px;padding:5px 12px;cursor:pointer}
+.face-id-passcode-panel{display:none;width:100%;flex-direction:column;align-items:center;gap:10px}
+.face-id-passcode-panel>small{font-size:9px;color:#aebbd0}
+.face-id-passcode-mode .face-id-symbol,.face-id-passcode-mode .face-id-card>small{display:none}
+.face-id-passcode-mode .face-id-passcode-link{display:none}
+.face-id-passcode-mode .face-id-passcode-panel{display:flex}
+.face-id-dots{display:flex;gap:11px;padding:5px 0}
+.face-id-dots i{width:8px;height:8px;border:1px solid #a9bad2;border-radius:50%;background:transparent}
+.face-id-dots i.filled{background:#a9caff;border-color:#a9caff;box-shadow:0 0 8px #78aaff90}
+.face-id-keypad{display:grid;grid-template-columns:repeat(3,43px);gap:8px 13px;justify-content:center;margin:4px 0}
+.face-id-keypad button{width:43px;height:43px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff13;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.face-id-keypad button:active{background:#ffffff35}
+.face-id-passcode-panel.accepted .face-id-dots i{background:#68e2a0;border-color:#68e2a0}
