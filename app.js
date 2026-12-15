@@ -221,3 +221,90 @@ openApp = function(name) {
   if (name === "safari") renderSafari();
   if (name === "clock") renderClock();
 };
+
+
+// Camera, Photos and Calendar demo apps with locally persisted content.
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function readSavedList(key) {
+  try { const value=JSON.parse(storage.get(key,"[]")); return Array.isArray(value)?value:[]; } catch { return []; }
+}
+const cameraScenes = [
+  ["#182a50","#6d91b7","#e6b1a0"],
+  ["#f0a36b","#bd668c","#464e82"],
+  ["#a8dfca","#69a6a1","#3c667f"],
+  ["#111827","#394d68","#9a8bbd"]
+];
+let cameraScene=0;
+function makeDemoPhoto(sceneIndex) {
+  const [a,b,c]=cameraScenes[sceneIndex];
+  const stamp=new Date().toLocaleString();
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><radialGradient id="r"><stop stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="900" height="1200" fill="url(#g)"/><circle cx="680" cy="260" r="330" fill="url(#r)"/><path d="M0 900 Q230 700 440 900 T900 850 V1200 H0Z" fill="#081426" opacity=".24"/><text x="52" y="1090" fill="#fff" font-family="Arial,sans-serif" font-size="30">'+escapeHTML(stamp)+'</text><text x="52" y="1140" fill="#fff" opacity=".7" font-family="Arial,sans-serif" font-size="20">ISIPlay Camera · Demo</text></svg>';
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function renderCamera() {
+  const content=$("appContent");
+  content.innerHTML='<h2>Camera</h2><div class="sim-camera-view" aria-label="Simulated camera preview"><span class="camera-scene-label">SCENE '+(cameraScene+1)+'</span><span class="camera-crosshair">＋</span></div><div class="camera-controls"><button type="button" class="camera-switch">↻ Scene</button><button type="button" class="camera-shutter" aria-label="Take photo"><span></span></button><button type="button" class="camera-open-photos">▦ Photos</button></div><p class="camera-caption">Demo camera · Captures a generated image, not your device camera.</p>';
+  const preview=content.querySelector(".sim-camera-view");
+  const paint=()=>{preview.style.background="linear-gradient(145deg,"+cameraScenes[cameraScene].join(",")+")";content.querySelector(".camera-scene-label").textContent="SCENE "+(cameraScene+1);};
+  paint();
+  content.querySelector(".camera-switch").addEventListener("click",()=>{cameraScene=(cameraScene+1)%cameraScenes.length;paint();});
+  content.querySelector(".camera-shutter").addEventListener("click",()=>{
+    const photos=readSavedList("photos");
+    photos.unshift({id:Date.now(),src:makeDemoPhoto(cameraScene),time:new Date().toISOString()});
+    storage.set("photos",JSON.stringify(photos.slice(0,36)));
+    simulatorToast("Photo saved to Photos");
+    content.querySelector(".camera-shutter").classList.add("captured");
+    setTimeout(()=>content.querySelector(".camera-shutter")?.classList.remove("captured"),180);
+  });
+  content.querySelector(".camera-open-photos").addEventListener("click",()=>openApp("photos"));
+}
+function renderPhotos() {
+  const content=$("appContent");
+  const photos=readSavedList("photos");
+  content.innerHTML='<h2>Photos</h2><div class="photo-toolbar"><span>'+photos.length+' '+(photos.length===1?"photo":"photos")+'</span><button type="button" class="photo-camera">Open Camera</button></div>'+(photos.length?'<div class="photo-grid">'+photos.map((photo,index)=>'<button type="button" class="photo-thumb" data-photo="'+index+'" aria-label="Open photo"><img src="'+photo.src+'" alt="Demo capture"><small>'+new Date(photo.time).toLocaleDateString()+'</small></button>').join("")+'</div>':'<div class="photos-empty"><div>▧</div><b>Your library is empty</b><p>Take a picture in the simulated Camera app to see it here.</p></div>')+'<div class="photo-viewer hidden" role="dialog" aria-modal="true"><button type="button" class="photo-viewer-close" aria-label="Close">×</button><img alt="Selected demo photo"><button type="button" class="photo-delete">Delete photo</button></div>';
+  content.querySelector(".photo-camera").addEventListener("click",()=>openApp("camera"));
+  const viewer=content.querySelector(".photo-viewer");
+  content.querySelectorAll("[data-photo]").forEach(button=>button.addEventListener("click",()=>{
+    const index=Number(button.dataset.photo),photo=readSavedList("photos")[index];
+    if(!photo)return;
+    viewer.querySelector("img").src=photo.src;viewer.dataset.index=String(index);viewer.classList.remove("hidden");
+  }));
+  viewer.querySelector(".photo-viewer-close").addEventListener("click",()=>viewer.classList.add("hidden"));
+  viewer.querySelector(".photo-delete").addEventListener("click",()=>{
+    const items=readSavedList("photos");items.splice(Number(viewer.dataset.index),1);storage.set("photos",JSON.stringify(items));renderPhotos();
+  });
+}
+function renderCalendar() {
+  const content=$("appContent");
+  let shown=new Date();shown.setDate(1);
+  const monthLabel=()=>shown.toLocaleDateString([],{month:"long",year:"numeric"});
+  const keyFor=date=>date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+  const events=readSavedList("calendar-events");
+  let selected=keyFor(new Date());
+  const draw=()=>{
+    const first=new Date(shown.getFullYear(),shown.getMonth(),1);
+    const offset=(first.getDay()+6)%7;
+    const days=new Date(shown.getFullYear(),shown.getMonth()+1,0).getDate();
+    const cells=Array.from({length:offset},()=>'<span class="calendar-blank"></span>');
+    for(let day=1;day<=days;day++){
+      const date=new Date(shown.getFullYear(),shown.getMonth(),day),key=keyFor(date);
+      cells.push('<button type="button" class="calendar-day '+(key===selected?"selected":"")+'" data-date="'+key+'">'+day+(events.some(event=>event.date===key)?'<i></i>':'')+'</button>');
+    }
+    const dayEvents=events.filter(event=>event.date===selected);
+    content.innerHTML='<h2>Calendar</h2><div class="calendar-month-nav"><button type="button" data-month="-1" aria-label="Previous month">‹</button><b>'+monthLabel()+'</b><button type="button" data-month="1" aria-label="Next month">›</button></div><div class="calendar-weekdays">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=>'<span>'+day+'</span>').join("")+'</div><div class="calendar-grid">'+cells.join("")+'</div><div class="calendar-selected-date">'+new Date(selected+"T12:00:00").toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+'</div><div class="calendar-events">'+(dayEvents.length?dayEvents.map((event,index)=>'<div class="calendar-event"><span>'+escapeHTML(event.title)+'</span><button type="button" data-delete-event="'+events.indexOf(event)+'" aria-label="Delete event">×</button></div>').join(""):'<p class="empty-state">No events for this day.</p>')+'</div><form class="calendar-add"><input name="event" maxlength="70" placeholder="Add an event" required><button type="submit">Add</button></form>';
+    content.querySelectorAll("[data-month]").forEach(button=>button.addEventListener("click",()=>{shown.setMonth(shown.getMonth()+Number(button.dataset.month));draw();}));
+    content.querySelectorAll("[data-date]").forEach(button=>button.addEventListener("click",()=>{selected=button.dataset.date;draw();}));
+    content.querySelectorAll("[data-delete-event]").forEach(button=>button.addEventListener("click",()=>{events.splice(Number(button.dataset.deleteEvent),1);storage.set("calendar-events",JSON.stringify(events));draw();}));
+    content.querySelector(".calendar-add").addEventListener("submit",event=>{event.preventDefault();const title=event.currentTarget.elements.event.value.trim();if(!title)return;events.push({title,date:selected,id:Date.now()});storage.set("calendar-events",JSON.stringify(events));draw();});
+  };
+  draw();
+}
+const previousFeatureOpenApp=openApp;
+openApp=function(name){
+  previousFeatureOpenApp(name);
+  if(name==="camera")renderCamera();
+  if(name==="photos")renderPhotos();
+  if(name==="calendar")renderCalendar();
+};
