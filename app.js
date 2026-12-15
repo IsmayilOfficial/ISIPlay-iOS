@@ -416,3 +416,5 @@ openApp=function(name){
   applyAppTheme();
 };
 applyAppTheme();applyBrightness();syncControlCenter();
+
+document.querySelectorAll(".cc-tile").forEach(tile=>tile.addEventListener("click",()=>syncControlCenter()));
