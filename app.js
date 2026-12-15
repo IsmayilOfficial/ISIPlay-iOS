@@ -308,3 +308,111 @@ openApp=function(name){
   if(name==="photos")renderPhotos();
   if(name==="calendar")renderCalendar();
 };
+
+
+// Weather, Music and Settings: richer simulator controls with saved preferences.
+const weatherCities = {
+  Baku:{temp:18,condition:"Sunny",icon:"☀",high:21,low:14,wind:"12 km/h",humidity:"48%",forecast:[["Today","☀",18],["Wed","⛅",17],["Thu","☀",19],["Fri","🌤",20],["Sat","🌧",15]]},
+  London:{temp:12,condition:"Cloudy",icon:"☁",high:14,low:8,wind:"18 km/h",humidity:"72%",forecast:[["Today","☁",12],["Wed","🌦",11],["Thu","🌧",10],["Fri","⛅",13],["Sat","☀",15]]},
+  Tokyo:{temp:16,condition:"Partly cloudy",icon:"⛅",high:19,low:11,wind:"9 km/h",humidity:"55%",forecast:[["Today","⛅",16],["Wed","☀",18],["Thu","☀",20],["Fri","🌦",17],["Sat","☁",15]]},
+  NewYork:{temp:9,condition:"Clear",icon:"🌙",high:12,low:5,wind:"15 km/h",humidity:"42%",forecast:[["Today","🌙",9],["Wed","☀",11],["Thu","☁",8],["Fri","🌧",7],["Sat","⛅",10]]}
+};
+function renderWeather(){
+  const content=$("appContent"),city=storage.get("weather-city","Baku"),data=weatherCities[city]||weatherCities.Baku;
+  content.innerHTML='<div class="weather-topline"><span>WEATHER</span><button type="button" class="weather-refresh">↻ Refresh</button></div><label class="weather-city-label">Location <select class="weather-city">'+Object.keys(weatherCities).map(name=>'<option value="'+name+'" '+(name===city?'selected':'')+'>'+name.replace("NewYork","New York")+'</option>').join("")+'</select></label><div class="weather-current"><div class="weather-icon">'+data.icon+'</div><div class="weather-temperature">'+data.temp+'°</div><h2>'+city.replace("NewYork","New York")+'</h2><p>'+data.condition+'</p><small>H: '+data.high+'° · L: '+data.low+'°</small></div><div class="weather-details"><div><small>WIND</small><b>↗ '+data.wind+'</b></div><div><small>HUMIDITY</small><b>'+data.humidity+'</b></div></div><h3 class="weather-section-title">5-DAY FORECAST</h3><div class="weather-forecast">'+data.forecast.map(day=>'<div><span>'+day[0]+'</span><b>'+day[1]+'</b><strong>'+day[2]+'°</strong></div>').join("")+'</div><p class="weather-demo-note">Illustrative demo forecast · Not live weather data.</p>';
+  content.querySelector(".weather-city").addEventListener("change",event=>{storage.set("weather-city",event.target.value);renderWeather();});
+  content.querySelector(".weather-refresh").addEventListener("click",()=>{simulatorToast("Demo forecast refreshed");});
+}
+const musicTracks=[
+  {title:"Neon Skyline",artist:"ISIPlay Radio",duration:198,art:"linear-gradient(145deg,#2c477a,#c27c9d)"},
+  {title:"Midnight Drive",artist:"ISIPlay Radio",duration:224,art:"linear-gradient(145deg,#10182c,#526b8e)"},
+  {title:"Soft Focus",artist:"ISIPlay Radio",duration:176,art:"linear-gradient(145deg,#d4a17d,#866d9c)"},
+  {title:"Ocean Lights",artist:"ISIPlay Radio",duration:205,art:"linear-gradient(145deg,#398e9a,#182e55)"}
+];
+let musicTick=null;
+function renderMusic(){
+  const content=$("appContent");
+  let index=Math.max(0,Math.min(musicTracks.length-1,Number(storage.get("music-track","0"))||0));
+  let playing=storage.get("music-playing","0")==="1";
+  let elapsed=Math.max(0,Number(storage.get("music-time","0"))||0);
+  let shuffle=storage.get("music-shuffle","0")==="1";
+  let repeat=storage.get("music-repeat","0")==="1";
+  const track=()=>musicTracks[index];
+  const timeLabel=seconds=>Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+  const draw=()=>{
+    const t=track();
+    content.innerHTML='<h2>Music</h2><div class="music-art" style="background:'+t.art+'"><span>♫</span></div><div class="music-track-info"><b>'+t.title+'</b><small>'+t.artist+' · Demo track</small></div><input class="music-progress" type="range" min="0" max="'+t.duration+'" value="'+elapsed+'" aria-label="Track position"><div class="music-times"><span class="music-elapsed">'+timeLabel(elapsed)+'</span><span>'+timeLabel(t.duration)+'</span></div><div class="music-controls"><button type="button" class="music-shuffle '+(shuffle?"selected":"")+'" aria-label="Shuffle">⤨</button><button type="button" class="music-prev" aria-label="Previous track">◀|</button><button type="button" class="music-play" aria-label="Play or pause">'+(playing?"Ⅱ":"▶")+'</button><button type="button" class="music-next" aria-label="Next track">|▶</button><button type="button" class="music-repeat '+(repeat?"selected":"")+'" aria-label="Repeat">↻</button></div><label class="music-volume">Volume <input type="range" min="0" max="100" value="'+storage.get("music-volume","65")+'"><span>'+storage.get("music-volume","65")+'%</span></label><h3 class="music-queue-title">UP NEXT</h3><div class="music-queue">'+musicTracks.map((item,i)=>'<button type="button" data-track="'+i+'" class="'+(i===index?"current":"")+'"><span>'+(i+1)+'</span><span><b>'+item.title+'</b><small>'+item.artist+'</small></span><small>'+timeLabel(item.duration)+'</small></button>').join("")+'</div><p class="music-demo-note">Interactive player demo · No commercial music or audio stream is played.</p>';
+    content.querySelector(".music-play").addEventListener("click",()=>{playing=!playing;storage.set("music-playing",playing?"1":"0");draw();});
+    content.querySelector(".music-next").addEventListener("click",()=>changeTrack(1));
+    content.querySelector(".music-prev").addEventListener("click",()=>{if(elapsed>3){elapsed=0;save();draw();}else changeTrack(-1);});
+    content.querySelector(".music-shuffle").addEventListener("click",()=>{shuffle=!shuffle;storage.set("music-shuffle",shuffle?"1":"0");draw();});
+    content.querySelector(".music-repeat").addEventListener("click",()=>{repeat=!repeat;storage.set("music-repeat",repeat?"1":"0");draw();});
+    content.querySelectorAll("[data-track]").forEach(button=>button.addEventListener("click",()=>{index=Number(button.dataset.track);elapsed=0;playing=true;save();draw();}));
+    content.querySelector(".music-progress").addEventListener("input",event=>{elapsed=Number(event.target.value);content.querySelector(".music-elapsed").textContent=timeLabel(elapsed);storage.set("music-time",String(elapsed));});
+    content.querySelector(".music-volume input").addEventListener("input",event=>{storage.set("music-volume",event.target.value);content.querySelector(".music-volume span").textContent=event.target.value+"%";});
+  };
+  function save(){storage.set("music-track",String(index));storage.set("music-time",String(elapsed));storage.set("music-playing",playing?"1":"0");}
+  function changeTrack(direction){
+    if(shuffle){let next=index;while(next===index&&musicTracks.length>1)next=Math.floor(Math.random()*musicTracks.length);index=next;}
+    else index=(index+direction+musicTracks.length)%musicTracks.length;
+    elapsed=0;save();draw();
+  }
+  if(musicTick)clearInterval(musicTick);
+  draw();
+  if(playing){
+    musicTick=setInterval(()=>{
+      if(!content.isConnected||currentApp!=="music"){clearInterval(musicTick);musicTick=null;return;}
+      elapsed++;
+      if(elapsed>=track().duration){if(repeat)elapsed=0;else if(shuffle||index<musicTracks.length-1){changeTrack(1);return;}else{elapsed=track().duration;playing=false;clearInterval(musicTick);musicTick=null;}}
+      storage.set("music-time",String(elapsed));
+      const range=content.querySelector(".music-progress"),label=content.querySelector(".music-elapsed");
+      if(range)range.value=elapsed;if(label)label.textContent=timeLabel(elapsed);
+    },1000);
+  }
+}
+function renderFullSettings(){
+  const content=$("appContent"),wallpaper=storage.get("wallpaper","aurora"),theme=storage.get("theme","light"),brightness=storage.get("brightness","100");
+  const names=[["aurora","Aurora"],["midnight","Midnight"],["sunset","Sunset"],["mint","Mint"]];
+  const toggles=[["airplane","✈","Airplane Mode","Off"],["wifi","◉","Wi-Fi","On"],["bluetooth","ᛒ","Bluetooth","On"],["focus","☾","Focus","Off"]];
+  content.innerHTML='<h2>Settings</h2><div class="settings-profile"><div class="settings-avatar">i</div><div><b>ISIPlay Device</b><small>Virtual iPhone · Browser profile</small></div></div><h3 class="settings-heading">Appearance</h3><div class="settings-row"><span>Dark appearance</span><button type="button" class="settings-switch" data-setting="theme" aria-pressed="'+(theme==="dark")+'">'+(theme==="dark"?"On":"Off")+'</button></div><h3 class="settings-heading">Display & Brightness</h3><label class="brightness-control">☀ <input type="range" min="45" max="120" value="'+brightness+'" class="brightness-slider"> ☼ <b>'+brightness+'%</b></label><h3 class="settings-heading">Wallpaper</h3><div class="wallpaper-options">'+names.map(([key,label])=>'<button class="wallpaper-choice '+(wallpaper===key?"selected":"")+'" data-wallpaper="'+key+'" aria-pressed="'+(wallpaper===key)+'" style="background:'+wallpaperPresets[key]+'"><span>'+label+'</span></button>').join("")+'</div><h3 class="settings-heading">Connectivity</h3>'+toggles.map(([key,icon,label,def])=>'<button type="button" class="settings-row setting-toggle" data-setting="'+key+'"><span>'+icon+' '+label+'</span><span class="settings-switch" aria-pressed="'+(storage.get(key,def)==="On")+'">'+storage.get(key,def)+'</span></button>').join("")+'<h3 class="settings-heading">Device</h3><div class="settings-row"><span>Model</span><span>'+$("deviceSelect").selectedOptions[0].textContent+'</span></div><div class="settings-row"><span>Interface</span><span>'+$("versionSelect").value+'</span></div><button type="button" class="settings-reset">Reset simulator preferences</button><p class="settings-footnote">Your choices are saved in this browser on this device.</p>';
+  content.querySelectorAll("[data-wallpaper]").forEach(button=>button.addEventListener("click",()=>{applyWallpaper(button.dataset.wallpaper);renderFullSettings();}));
+  content.querySelectorAll("[data-setting]").forEach(button=>button.addEventListener("click",()=>{
+    const key=button.dataset.setting;
+    if(key==="theme"){const next=storage.get("theme","light")==="dark"?"light":"dark";storage.set("theme",next);applyAppTheme();renderFullSettings();return;}
+    const def=key==="wifi"||key==="bluetooth"?"On":"Off",next=storage.get(key,def)==="On"?"Off":"On";
+    storage.set(key,next);button.querySelector(".settings-switch").textContent=next;button.querySelector(".settings-switch").setAttribute("aria-pressed",String(next==="On"));syncControlCenter();
+  }));
+  content.querySelector(".brightness-slider").addEventListener("input",event=>{storage.set("brightness",event.target.value);applyBrightness();content.querySelector(".brightness-control b").textContent=event.target.value+"%";});
+  content.querySelector(".settings-reset").addEventListener("click",()=>{
+    ["wallpaper","theme","brightness","airplane","wifi","bluetooth","focus"].forEach(key=>{try{localStorage.removeItem("isiplay:"+key);}catch{}});
+    applyWallpaper("aurora");applyAppTheme();applyBrightness();syncControlCenter();renderFullSettings();simulatorToast("Preferences reset");
+  });
+}
+function applyAppTheme(){
+  const dark=storage.get("theme","light")==="dark";
+  $("appView").classList.toggle("sim-dark",dark);
+}
+function applyBrightness(){
+  const value=Math.max(45,Math.min(120,Number(storage.get("brightness","100"))||100));
+  $("screen").style.setProperty("--sim-brightness",String(value/100));
+}
+function syncControlCenter(){
+  const keys=["airplane","wifi","bluetooth","focus"];
+  document.querySelectorAll(".cc-tile").forEach((tile,index)=>{
+    const key=keys[index];if(!key)return;
+    const fallback=key==="wifi"||key==="bluetooth"?"On":"Off";
+    const active=storage.get(key,fallback)==="On";
+    tile.classList.toggle("active",active);
+    const small=tile.querySelector("small");if(small)small.textContent=({airplane:"Airplane",wifi:"Wi-Fi",bluetooth:"Bluetooth",focus:"Focus"})[key]+(active?" · On":" · Off");
+  });
+}
+const weatherMusicSettingsBase=openApp;
+openApp=function(name){
+  if(musicTick){clearInterval(musicTick);musicTick=null;}
+  weatherMusicSettingsBase(name);
+  if(name==="weather")renderWeather();
+  if(name==="music")renderMusic();
+  if(name==="settings")renderFullSettings();
+  applyAppTheme();
+};
+applyAppTheme();applyBrightness();syncControlCenter();
