@@ -1,60 +1,57 @@
-# ИСИPlay for iOS
+# ISIPlay iOS — Browser iPhone Simulator
 
-**ИСИPlay-iOS** is the planned iPhone and iPad client for ИСИPlay, a cloud gaming platform built around remote Android environments. The iOS app is intended to let users connect to their cloud gaming sessions and play compatible Android games through a streamed video/audio connection.
+A browser-based, interactive **virtual iPhone interface**. The current prototype recreates the look and basic interactions of an iPhone home screen; it is not Apple's iOS Simulator and does not run native IPA apps or Apple's private iOS frameworks.
 
-> **Project status:** Initial setup / planning. This repository is currently being documented. The features and architecture below describe the intended product; they are not claims that an iOS app or cloud streaming service is already implemented.
+## Current prototype
 
-## Product goal
+- Responsive virtual iPhone frame and browser workspace.
+- Lock screen with live clock and unlock interaction.
+- Home screen with widgets, app icons, and dock.
+- Simulated apps: Settings, Messages, Photos, Camera, Safari, Notes, Phone, Calendar, Weather, Clock, and Music.
+- Simulated Control Center toggles.
+- Device profile selector (iPhone 16 Pro, iPhone 16, and iPhone SE).
+- Interface profile selector (iOS 16, iOS 17, and iOS 18).
+- Touch and mouse gestures for basic navigation.
 
-Provide an intuitive iOS experience for accessing Android games that run remotely in the ИСИPlay cloud. The iPhone or iPad acts as the display and controller while the game executes on a remote Android instance.
+The app screens are visual simulations. For example, Camera does not access the real camera, Safari does not browse external websites, and Phone does not place calls.
 
-## Planned iOS features
+## Run locally
 
-- **Account access:** Sign in and access the user's ИСИPlay library.
-- **Game library:** Browse games and APKs associated with the account.
-- **Cloud session connection:** Start or reconnect to an available remote Android session.
-- **Live streaming:** Receive low-latency video and audio using WebRTC.
-- **Touch controls:** Send taps, swipes, and configurable virtual controls to the remote device.
-- **Controller support:** Explore compatible external game controllers where supported by iOS and the streaming stack.
-- **Display options:** Fullscreen playback and supported orientation preferences.
-- **Session management:** Show connection state and provide reconnect and end-session actions.
-- **Shared preferences:** Synchronize game profiles and settings with the ИСИPlay backend.
+No build step or package installation is required.
 
-## Important platform limitation
+1. Clone or download this repository.
+2. Open a terminal in the project directory.
+3. Run a local static server:
 
-iOS does **not** natively install or run Android APK files. ИСИPlay-iOS is therefore designed as a remote client: APK installation and game execution happen on a cloud Android environment, while the iOS app receives the stream and sends user input.
+```bash
+python3 -m http.server 8000
+```
 
-Actual game availability may vary due to Android compatibility, DRM, anti-cheat technology, Google Play services requirements, server capabilities, and network conditions.
+4. Open [http://localhost:8000](http://localhost:8000).
 
-## Intended architecture
+You can also open `index.html` directly, although a local server is recommended.
 
-1. **iOS application** — native iPhone/iPad interface and session controls.
-2. **Authentication and API** — secure access to the shared ИСИPlay account and session services.
-3. **WebRTC client** — remote video/audio playback and low-latency communication.
-4. **Input bridge** — conversion of touch and supported controller events into remote Android input.
-5. **Shared cloud backend** — the same session infrastructure used by the Android/web client.
+## Project files
 
-## Development roadmap
+- `index.html` — simulator layout and screen structure.
+- `styles.css` — responsive styling and virtual device appearance.
+- `app.js` — simulator state, navigation, mock apps, and interactions.
 
-- [ ] Select the iOS technology stack and define the supported iOS versions.
-- [ ] Create the app structure, navigation, and design system.
-- [ ] Implement authentication against the shared backend.
-- [ ] Build the game library and session screens.
-- [ ] Integrate WebRTC playback and connection lifecycle handling.
-- [ ] Implement touch controls and input forwarding.
-- [ ] Evaluate external controller support.
-- [ ] Synchronize profiles and preferences with the backend.
-- [ ] Add accessibility, error handling, privacy protections, and tests.
-- [ ] Document signing, build, and App Store preparation.
+## Roadmap
 
-## Relationship to the Android project
+- [ ] Improve device frame and responsive sizing for more iPhone models.
+- [ ] Add interactive subpages inside Settings.
+- [ ] Add functional mock app flows and persistent demo data.
+- [ ] Add app installation for web-based mini-apps built specifically for this simulator.
+- [ ] Add configurable wallpapers, widgets, and home-screen editing.
+- [ ] Add accessibility and keyboard navigation.
+- [ ] Add automated browser tests.
+- [ ] Evaluate optional hosting and deployment.
 
-This repository contains the iOS client only. The Android game runtime, APK processing, cloud session provisioning, and shared APIs are intended to live in the ИСИPlay backend/platform project. Both clients should use common API contracts and the same cloud session model.
+## Important technical boundary
 
-## Development
+A web application can simulate an iPhone interface and provide its own web-based mini-apps. It cannot reproduce Apple's complete iOS runtime or execute arbitrary native `.ipa` applications in an ordinary browser. Native iOS app testing requires Apple's supported development and simulator environment.
 
-Implementation and build instructions will be added when the initial iOS project structure is committed.
+## Development status
 
-## License
-
-No license has been specified yet. All rights reserved unless a license is added to this repository.
+This is an early interactive prototype. Features described as simulated or planned should not be understood as native iOS functionality.
