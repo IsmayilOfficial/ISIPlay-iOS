@@ -1,10 +1,10 @@
 /* ISIPlay Creator Network — Supabase Auth + PostgREST */
 (()=>{
 "use strict";
-const URL_KEY="isiplay:community-url",API_KEY="isiplay:community-key",SESSION_KEY="isiplay:community-session",DEFAULT_SUPABASE_URL="https://njbpnjexlrftkevflppy.supabase.co";
+const URL_KEY="isiplay:community-url",API_KEY="isiplay:community-key",SESSION_KEY="isiplay:community-session",DEFAULT_SUPABASE_URL="https://njbpnjexlrftkevflppy.supabase.co",DEFAULT_SUPABASE_KEY="sb_publishable_p_xGwYeOzauZ5ACjefbrCg_8rWeRzJh";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const get=(k,d="")=>{try{return localStorage.getItem(k)||d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const cfg=()=>({url:get(URL_KEY,DEFAULT_SUPABASE_URL).replace(/\/+$/,""),key:get(API_KEY)});let session=null,apps=[];
+const cfg=()=>({url:get(URL_KEY,DEFAULT_SUPABASE_URL).replace(/\/+$/,""),key:get(API_KEY,DEFAULT_SUPABASE_KEY)});let session=null,apps=[];
 try{session=JSON.parse(get(SESSION_KEY,"null"))}catch{}
 const ready=()=>/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg().url)&&cfg().key.length>20;
 const note=m=>typeof simulatorToast==="function"?simulatorToast(m):alert(m);
