@@ -91,12 +91,32 @@ $("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("device
 $("versionSelect").addEventListener("change",e=>{$("versionCaption").textContent=e.target.value;$("simStatus").textContent="Interface profile: "+e.target.value;});
 $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textContent="Simulator restarted";});
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
-let startY=0,startX=0,touchStartedAt=0,mouseStartedAt=0,mouseStartX=0;const screen=$("screen");
-function handleSwipe(endX,endY,held){const dx=endX-startX,dy=endY-startY;if(!locked&&!currentApp&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2){window.isiplayChangeHomePage?.(dx<0?1:-1);return;}if(dy < -45&&locked)simulateFaceIDUnlock();else if(dy>45&&locked&&startY<90)renderNotificationCenter();else if(dy < -45&&startY<90&&!locked)toggleCC();else if(dy < -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(dy>45&&currentApp)showHome();}
-screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;startX=e.touches[0].clientX;touchStartedAt=Date.now();},{passive:true});
-screen.addEventListener("touchend",e=>{const t=e.changedTouches[0];handleSwipe(t.clientX,t.clientY,Date.now()-touchStartedAt);},{passive:true});
-screen.addEventListener("mousedown",e=>{startY=e.clientY;startX=e.clientX;mouseStartX=e.clientX;mouseStartedAt=Date.now();});
-screen.addEventListener("mouseup",e=>{if(Math.hypot(e.clientX-mouseStartX,e.clientY-startY)>12)handleSwipe(e.clientX,e.clientY,Date.now()-mouseStartedAt);});
+// Unified Pointer Events gesture engine: works with touch, pen and mouse.
+const screen=$("screen");
+let gestureStart=null;
+function handleSwipe(startX,startY,endX,endY,held){
+  const dx=endX-startX,dy=endY-startY;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<38)return;
+  if(!locked&&!currentApp&&!home.classList.contains("hidden")&&Math.abs(dx)>Math.abs(dy)*1.15){
+    window.isiplayChangeHomePage?.(dx<0?1:-1);
+    return;
+  }
+  if(dy < -42&&locked)simulateFaceIDUnlock();
+  else if(dy>42&&locked&&startY<Math.max(110,screen.clientHeight*.22))renderNotificationCenter();
+  else if(dy < -42&&startY<Math.max(110,screen.clientHeight*.22)&&!locked)toggleCC();
+  else if(dy < -42&&currentApp){if(held>420)showAppSwitcher();else showHome();}
+  else if(dy>42&&currentApp)showHome();
+}
+screen.addEventListener("pointerdown",e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  gestureStart={x:e.clientX,y:e.clientY,time:Date.now(),id:e.pointerId};
+},{passive:true});
+screen.addEventListener("pointerup",e=>{
+  if(!gestureStart||gestureStart.id!==e.pointerId)return;
+  const g=gestureStart;gestureStart=null;
+  handleSwipe(g.x,g.y,e.clientX,e.clientY,Date.now()-g.time);
+},{passive:true});
+screen.addEventListener("pointercancel",()=>{gestureStart=null;},{passive:true});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
