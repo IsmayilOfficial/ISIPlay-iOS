@@ -91,32 +91,56 @@ $("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("device
 $("versionSelect").addEventListener("change",e=>{$("versionCaption").textContent=e.target.value;$("simStatus").textContent="Interface profile: "+e.target.value;});
 $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textContent="Simulator restarted";});
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
-// Unified Pointer Events gesture engine: works with touch, pen and mouse.
+// iPhone-style gesture engine with edge detection and safe scroll handling.
 const screen=$("screen");
 let gestureStart=null;
-function handleSwipe(startX,startY,endX,endY,held){
-  const dx=endX-startX,dy=endY-startY;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<38)return;
-  if(!locked&&!currentApp&&!home.classList.contains("hidden")&&Math.abs(dx)>Math.abs(dy)*1.15){
-    window.isiplayChangeHomePage?.(dx<0?1:-1);
+let gestureHoldTimer=null;
+let gestureLongPress=false;
+function gesturePanel(name){return $(name)&&!$(name).classList.contains("hidden")}
+function finishGesture(g,x,y){
+  const dx=x-g.x,dy=y-g.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  const width=screen.clientWidth,height=screen.clientHeight;
+  const edge=Math.max(24,width*.07),bottomEdge=Math.max(42,height*.09),topEdge=Math.max(48,height*.10);
+  if(Math.max(ax,ay)<36)return;
+  if(gesturePanel("controlCenter")){if(dy>55)cc.classList.add("hidden");return;}
+  if(gesturePanel("notificationCenter")){if(dy < -55) $("notificationCenter").classList.add("hidden");return;}
+  if(gesturePanel("appSwitcher")){if(dy < -65)hideAppSwitcher();return;}
+  if(locked){if(dy < -48)simulateFaceIDUnlock();else if(dy>55&&g.y<topEdge)renderNotificationCenter();return;}
+  if(g.y<topEdge&&dy>55&&ay>ax*1.15){
+    if(g.x>width*.55)toggleCC();else renderNotificationCenter();
     return;
   }
-  if(dy < -42&&locked)simulateFaceIDUnlock();
-  else if(dy>42&&locked&&startY<Math.max(110,screen.clientHeight*.22))renderNotificationCenter();
-  else if(dy < -42&&startY<Math.max(110,screen.clientHeight*.22)&&!locked)toggleCC();
-  else if(dy < -42&&currentApp){if(held>420)showAppSwitcher();else showHome();}
-  else if(dy>42&&currentApp)showHome();
+  if(!currentApp&&!home.classList.contains("hidden")&&ax>55&&ax>ay*1.15){
+    window.isiplayChangeHomePage?.(dx<0?1:-1);return;
+  }
+  if(currentApp){
+    if(g.x<edge&&dx>65&&ax>ay*1.15){showHome();return;}
+    if(g.y>height-bottomEdge&&dy < -48){
+      if(g.longPress||gestureLongPress)showAppSwitcher();else showHome();
+      return;
+    }
+  }
+  if(dy < -65&&locked)simulateFaceIDUnlock();
 }
 screen.addEventListener("pointerdown",e=>{
   if(e.button!==undefined&&e.button!==0)return;
-  gestureStart={x:e.clientX,y:e.clientY,time:Date.now(),id:e.pointerId};
+  if(gestureStart)return;
+  gestureLongPress=false;
+  gestureStart={x:e.clientX,y:e.clientY,time:Date.now(),id:e.pointerId,longPress:false};
+  if(!locked&&currentApp&&e.clientY>screen.clientHeight-Math.max(42,screen.clientHeight*.09)){
+    gestureHoldTimer=setTimeout(()=>{gestureLongPress=true;if(gestureStart)gestureStart.longPress=true;},420);
+  }
+  try{screen.setPointerCapture(e.pointerId)}catch{}
 },{passive:true});
 screen.addEventListener("pointerup",e=>{
   if(!gestureStart||gestureStart.id!==e.pointerId)return;
+  clearTimeout(gestureHoldTimer);gestureHoldTimer=null;
   const g=gestureStart;gestureStart=null;
-  handleSwipe(g.x,g.y,e.clientX,e.clientY,Date.now()-g.time);
+  finishGesture(g,e.clientX,e.clientY);
 },{passive:true});
-screen.addEventListener("pointercancel",()=>{gestureStart=null;},{passive:true});
+screen.addEventListener("pointercancel",()=>{
+  clearTimeout(gestureHoldTimer);gestureHoldTimer=null;gestureStart=null;gestureLongPress=false;
+},{passive:true});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
