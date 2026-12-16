@@ -91,11 +91,12 @@ $("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("device
 $("versionSelect").addEventListener("change",e=>{$("versionCaption").textContent=e.target.value;$("simStatus").textContent="Interface profile: "+e.target.value;});
 $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textContent="Simulator restarted";});
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
-let startY=0,touchStartedAt=0,mouseStartedAt=0;const screen=$("screen");
-screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;touchStartedAt=Date.now();},{passive:true});
-screen.addEventListener("touchend",e=>{const end=e.changedTouches[0].clientY,delta=end-startY,held=Date.now()-touchStartedAt;if(startY-end>45&&locked)simulateFaceIDUnlock();else if(delta>45&&locked&&startY<90)renderNotificationCenter();else if(startY-end>45&&startY<90&&!locked)toggleCC();else if(delta< -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>45&&currentApp)showHome();},{passive:true});
-screen.addEventListener("mousedown",e=>{startY=e.clientY;mouseStartedAt=Date.now();});
-screen.addEventListener("mouseup",e=>{const delta=e.clientY-startY,held=Date.now()-mouseStartedAt;if(delta< -50&&locked)simulateFaceIDUnlock();else if(delta>50&&locked&&startY<90)renderNotificationCenter();else if(delta< -50&&startY<90&&!locked)toggleCC();else if(delta< -50&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(delta>50&&currentApp)showHome();});
+let startY=0,startX=0,touchStartedAt=0,mouseStartedAt=0,mouseStartX=0;const screen=$("screen");
+function handleSwipe(endX,endY,held){const dx=endX-startX,dy=endY-startY;if(!locked&&!currentApp&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2){window.isiplayChangeHomePage?.(dx<0?1:-1);return;}if(dy < -45&&locked)simulateFaceIDUnlock();else if(dy>45&&locked&&startY<90)renderNotificationCenter();else if(dy < -45&&startY<90&&!locked)toggleCC();else if(dy < -45&&currentApp){if(held>420)showAppSwitcher();else showHome();}else if(dy>45&&currentApp)showHome();}
+screen.addEventListener("touchstart",e=>{startY=e.touches[0].clientY;startX=e.touches[0].clientX;touchStartedAt=Date.now();},{passive:true});
+screen.addEventListener("touchend",e=>{const t=e.changedTouches[0];handleSwipe(t.clientX,t.clientY,Date.now()-touchStartedAt);},{passive:true});
+screen.addEventListener("mousedown",e=>{startY=e.clientY;startX=e.clientX;mouseStartX=e.clientX;mouseStartedAt=Date.now();});
+screen.addEventListener("mouseup",e=>{if(Math.hypot(e.clientX-mouseStartX,e.clientY-startY)>12)handleSwipe(e.clientX,e.clientY,Date.now()-mouseStartedAt);});
 function updateClock(){const now=new Date();const time=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("clock").textContent=time;$("lockTime").textContent=time;$("lockDate").textContent=now.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});}
 updateClock();setInterval(updateClock,15000);
 
@@ -667,6 +668,7 @@ renderCalendar=function(){
     pageNav.querySelector(".home-page-next").disabled=activePage===pages.length-1;
     decorateIcons();
   }
+  window.isiplayChangeHomePage=function(delta){activePage=Math.max(0,Math.min(Math.ceil(getIcons().length/pageSize)-1,activePage+delta));renderPages();};
   function setEditing(value){
     editing=value;homeRoot.classList.toggle("home-editing",editing);
     toolbar.querySelector(".home-edit-toggle").textContent=editing?"Done":"Edit";
