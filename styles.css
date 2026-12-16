@@ -545,3 +545,10 @@
 .game-result h3{font-size:19px;margin:0 0 5px}.game-result p{font-size:10px;color:#c2c9d7}
 .game-disclaimer{margin:12px 4px}
 @media(max-width:360px){.game-mode-grid{grid-template-columns:1fr}.game-controls{gap:5px}.game-controls button{width:34px}}
+
+
+/* Reliable simulator-wide swipe gestures */
+#screen{touch-action:none;overscroll-behavior:contain}
+#homeScreen{touch-action:none;user-select:none;-webkit-user-select:none}
+#appView .app-content,#appContent{touch-action:pan-y;overscroll-behavior:contain}
+#screen button,#screen a,#screen input,#screen textarea,#screen select{touch-action:manipulation}
