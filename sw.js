@@ -1,4 +1,4 @@
-const CACHE_NAME="isiplay-ios-v11";
+const CACHE_NAME="isiplay-ios-v13";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./community.js","./manifest.json","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key))))));
