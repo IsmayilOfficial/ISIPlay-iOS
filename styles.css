@@ -547,8 +547,11 @@
 @media(max-width:360px){.game-mode-grid{grid-template-columns:1fr}.game-controls{gap:5px}.game-controls button{width:34px}}
 
 
-/* Reliable simulator-wide swipe gestures */
-#screen{touch-action:none;overscroll-behavior:contain}
+
+/* iPhone gesture surfaces: preserve vertical app scrolling while tracking swipes. */
+#screen{touch-action:pan-y;overscroll-behavior:contain}
 #homeScreen{touch-action:none;user-select:none;-webkit-user-select:none}
-#appView .app-content,#appContent{touch-action:pan-y;overscroll-behavior:contain}
+#appView,#appContent,.app-content{touch-action:pan-y;overscroll-behavior-y:contain}
+#controlCenter,#notificationCenter{touch-action:pan-y}
 #screen button,#screen a,#screen input,#screen textarea,#screen select{touch-action:manipulation}
+.home-indicator{height:6px;width:112px;touch-action:none}
