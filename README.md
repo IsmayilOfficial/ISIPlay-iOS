@@ -8,28 +8,47 @@ ISIPlay iOS recreates the look and selected interactions of an iPhone inside a w
 
 > **Important:** ISIPlay is a web-based interface simulator. It is not Apple's iOS Simulator, does not run Apple's private iOS frameworks, and cannot execute arbitrary native `.ipa` files.
 
+## Screenshots
+
+### Home Screen & Dynamic Island
+![ISIPlay iOS Home Screen and Dynamic Island](screenshots/home-screen.jpg)
+
+### Notes, Camera Studio & Clock Timer
+![ISIPlay iOS Notes, Camera Studio, and Clock Timer](screenshots/apps-studio.jpg)
+
+### iPad Air, Messages & Apple Watch
+![ISIPlay iOS Multi-Device Views and Messages](screenshots/devices-messages.jpg)
+
+*Illustrative preview mockups representing the simulator interface and layouts.*
+
 ## Features
 
 ### Virtual iPhone
 
-- Responsive virtual device frame with iPhone SE, iPhone 16, and iPhone 16 Pro profiles.
+- Responsive virtual device frame with **iPhone SE**, **iPhone 16**, **iPhone 16 Pro**, **iPad Air**, and **Apple Watch** profiles.
 - Interface profiles for iOS 16, iOS 17, and iOS 18.
 - Lock Screen, live clock, simulated Face ID animation, and demo passcode unlock.
-- Home Screen with widgets, app icons, dock, multiple pages, folders prototype, and editable layout.
+- Interactive **Dynamic Island** with tap-to-expand live controls across Calls, Voice Memos recording, Timer, and Music.
+- Home Screen with widgets, app icons, dock, multiple pages, in-app folder creation sheets, and editable layout.
 - Gesture navigation, Control Center, Notification Center, and recent-app App Switcher.
-- Customizable wallpapers, Lock Screen styles, icon sizing, and display settings.
+- Customizable wallpapers (including custom photos from Photos), Lock Screen styles, icon sizing, light/dark appearance, and display settings.
 - Spotlight Search with app launching and a web-search fallback.
 - Saved preferences and layouts using browser local storage.
 
 ### Simulated apps
 
-- Settings, Messages, Photos, Camera, Safari, Notes, Phone, Calendar, Weather, Clock, and Music.
+- **Notes**: Multi-note list with search, pinned notes, tags, color accents, word/character count, copy, and inline delete confirmation.
+- **Clock**: Live World Clock, Stopwatch with laps (fastest/slowest highlights), and Countdown Timer synced to the Dynamic Island.
+- **Camera & Photos Studio**: Live webcam capture with stylized demo-scene fallback, front/rear flip, aspect ratios, rule-of-thirds grid, 3-second timer, live filters, Favorites tab, photo viewer, filter save-copy, download, and Set as Wallpaper.
+- **Messages**: Multi-thread conversations, search, new chats, quick replies, typing indicator, simulated replies, notifications, and inline delete.
+- **Calculator & Unit Converter**: Safe arithmetic evaluator, keyboard shortcuts, saved history, and two-way 5-category unit converter.
+- **Voice Memos**: Real microphone recording with live waveform canvas, simulated fallback, IndexedDB audio storage, playback, rename, and delete.
+- Settings, Calendar, Weather, Phone, Music, and Safari.
 - Maps view using OpenStreetMap, place search, browser geolocation permission, and route handoff.
-- Enhanced Messages with contact switching, saved threads, simulated replies, attachments, and mock video calls.
 - Widget Gallery and Mini App Studio for creating local HTML mini-apps.
 - Simulated battery, charging, Low Power Mode, brightness, volume, and connectivity controls.
 
-These apps are demonstrations, not native iOS apps. For example, Camera does not access the device camera, Phone does not place calls, Music does not stream commercial tracks, and Safari opens external websites in a separate browser tab. Weather data is illustrative rather than a live forecast.
+These apps are demonstrations, not native iOS apps. Phone does not place real calls, Music does not stream commercial tracks, and Safari opens external websites in a separate browser tab. Weather data is illustrative rather than a live forecast. Camera and Voice Memos request browser hardware permissions only when used and fall back cleanly to simulated demos when unavailable or declined.
 
 ### ISIPlay Games — Neon Coast
 
@@ -135,14 +154,21 @@ You can also open `index.html` directly, but using a local server is recommended
 ```text
 .
 ├── index.html             # Main simulator page and interface structure
-├── styles.css             # Responsive styling and virtual iPhone appearance
-├── app.js                 # Simulator, simulated apps, gestures, and game logic
+├── styles.css             # Responsive styling, themes, and virtual device frames
+├── app.js                 # Core simulator, gestures, Calculator, Voice Memos, and game logic
+├── sheets.js              # Reusable in-app modal sheets (folders, confirmations)
+├── dynamic-island.js      # Unified interactive Dynamic Island Live Activities
+├── notes-app.js           # Multi-note Notes app module
+├── clock-app.js           # World Clock, Stopwatch, and Timer module
+├── camera-photos.js       # Camera & Photos Studio with filters and custom wallpapers
+├── messages-app.js        # Multi-thread Messages app module
 ├── community.js           # Supabase Creator Network integration
 ├── server.js              # Optional Express static server
 ├── package.json           # Node.js scripts and dependencies
 ├── manifest.json          # PWA manifest
 ├── sw.js                  # Service Worker and offline asset cache
 ├── icon.svg               # Application icon
+├── screenshots/           # Showcase images embedded in this README
 └── supabase/
     └── schema.sql         # Database schema and access policies
 ```
