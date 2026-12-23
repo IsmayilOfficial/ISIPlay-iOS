@@ -211,19 +211,146 @@
     return {reply:'Try commands like "Set a timer for 2 minutes", "Play music", "Weather", "Note buy milk", "Next event", "Call Maya", or "Dark mode on".'};
   }
 
+  let siriRaf=0;
+  let siriTimers=[];
+  function stopSiriFX(){
+    if(siriRaf){cancelAnimationFrame(siriRaf);siriRaf=0;}
+    siriTimers.forEach(id=>clearTimeout(id));
+    siriTimers=[];
+  }
+
   function renderSiriApp(){
+    stopSiriFX();
     const content=document.getElementById("appContent");
     if(!content)return;
+    const reduceMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    let state="idle";
+    let energy=0.22,targetEnergy=0.22;
+    let phase=0;
+    let busy=false;
+    let inputPulseTimer=null;
 
-    function draw(){
+    function setVisualState(next,labelText){
+      state=next;
+      const root=content.querySelector(".siri-app");
+      const lbl=content.querySelector("#siriStateLabel");
+      if(root)root.dataset.siriState=next;
+      if(lbl)lbl.textContent=labelText||(next==="thinking"?"Thinking…":next==="speaking"?"Speaking…":next==="listening"?"Listening…":"Local command engine");
+      targetEnergy=next==="speaking"?0.95:next==="thinking"?0.78:next==="listening"?0.52:0.2;
+    }
+
+    function startWaveLoop(canvas){
+      if(!canvas)return;
+      const ctx=canvas.getContext("2d");
+      if(!ctx)return;
+      const dpr=Math.min(window.devicePixelRatio||1,2);
+      const W=canvas.clientWidth||260;
+      const H=canvas.clientHeight||44;
+      canvas.width=Math.max(1,Math.round(W*dpr));
+      canvas.height=Math.max(1,Math.round(H*dpr));
+      ctx.scale(dpr,dpr);
+
+      const ribbons=[
+        {color:"rgba(90, 210, 255, 0.85)",amp:1.0,freq:0.036,speed:0.095,shift:0},
+        {color:"rgba(139, 124, 255, 0.8)",amp:0.78,freq:0.048,speed:0.125,shift:1.7},
+        {color:"rgba(255, 93, 177, 0.72)",amp:0.62,freq:0.058,speed:0.15,shift:3.1}
+      ];
+
+      function drawFrame(){
+        if(!canvas.isConnected||currentApp!=="assistant"){stopSiriFX();return;}
+        energy+=(targetEnergy-energy)*0.08;
+        phase+=state==="speaking"?1.45:state==="thinking"?1.15:state==="listening"?0.8:0.42;
+        ctx.clearRect(0,0,W,H);
+
+        const mid=H/2;
+        ribbons.forEach((r,idx)=>{
+          ctx.beginPath();
+          const maxAmp=(H*0.38)*r.amp*energy;
+          for(let x=0;x<=W;x+=2){
+            const edge=Math.sin((x/W)*Math.PI);
+            const y=mid+Math.sin(x*r.freq+phase*r.speed*8+r.shift)*maxAmp*edge*edge+
+              Math.cos(x*(r.freq*0.6)-phase*r.speed*5+idx)*maxAmp*0.35*edge;
+            if(x===0)ctx.moveTo(x,y);
+            else ctx.lineTo(x,y);
+          }
+          ctx.strokeStyle=r.color;
+          ctx.lineWidth=state==="speaking"?2.6:2.0;
+          ctx.lineCap="round";
+          ctx.shadowColor=r.color;
+          ctx.shadowBlur=state==="idle"?6:12;
+          ctx.stroke();
+        });
+        ctx.shadowBlur=0;
+
+        if(!reduceMotion)siriRaf=requestAnimationFrame(drawFrame);
+      }
+
+      drawFrame();
+    }
+
+    function appendMsgBubble(role,text,actionApp,actionLabel,extraClass){
+      const chat=content.querySelector("#siriChat");
+      if(!chat)return null;
+      const empty=chat.querySelector(".empty-state");
+      if(empty)empty.remove();
+      const el=document.createElement("div");
+      el.className="siri-msg "+role+(extraClass?" "+extraClass:"");
+      if(role==="user"){
+        el.textContent=text;
+      }else{
+        const span=document.createElement("span");
+        span.className="siri-text";
+        span.textContent=text;
+        el.appendChild(span);
+        if(actionApp){
+          const btn=document.createElement("button");
+          btn.type="button";
+          btn.className="siri-act";
+          btn.dataset.siriOpen=actionApp;
+          btn.textContent=(actionLabel||"Open")+" ›";
+          btn.addEventListener("click",()=>{if(typeof openApp==="function")openApp(actionApp);});
+          el.appendChild(btn);
+        }
+      }
+      chat.appendChild(el);
+      chat.scrollTop=chat.scrollHeight;
+      return el;
+    }
+
+    function updateClearButton(){
+      const top=content.querySelector(".siri-top");
+      if(!top)return;
+      const has=loadHistory().length>0;
+      let btn=top.querySelector("[data-siri-clear]");
+      if(has&&!btn){
+        btn=document.createElement("button");
+        btn.type="button";btn.className="siri-clear";btn.dataset.siriClear="1";btn.textContent="Clear";
+        btn.onclick=()=>{
+          stopSiriFX();busy=false;
+          storage.set(HIST_KEY,"[]");
+          drawAll();
+        };
+        top.appendChild(btn);
+      }else if(!has&&btn){
+        btn.remove();
+      }
+    }
+
+    function drawAll(){
+      stopSiriFX();
       const hist=loadHistory();
       content.innerHTML=
-        '<div class="siri-app">'+
-        '<div class="siri-top"><div class="siri-orb" aria-hidden="true">✦</div><div><h2>Siri</h2><small>Local command engine</small></div>'+(hist.length?'<button type="button" class="siri-clear" data-siri-clear>Clear</button>':"")+'</div>'+
+        '<div class="siri-app" data-siri-state="idle">'+
+        '<div class="siri-top">'+
+        '<div class="siri-orb-wrap"><span class="siri-halo h1"></span><span class="siri-halo h2"></span><div class="siri-orb" aria-hidden="true">✦</div></div>'+
+        '<div class="siri-title-meta"><h2>Siri</h2><small id="siriStateLabel">Local command engine</small></div>'+
+        (hist.length?'<button type="button" class="siri-clear" data-siri-clear>Clear</button>':"")+
+        '</div>'+
+        '<div class="siri-wave-wrap" aria-hidden="true"><canvas id="siriWaveCanvas" class="siri-wave-canvas"></canvas></div>'+
         '<div class="siri-chips">'+QUICK.map(q=>'<button type="button" data-siri-chip="'+esc(q)+'">'+esc(q)+'</button>').join("")+'</div>'+
         '<div class="siri-chat" id="siriChat">'+
         (hist.length
-          ?hist.map(m=>'<div class="siri-msg '+(m.role==="user"?"user":"bot")+'">'+esc(m.text)+(m.actionApp?'<button type="button" class="siri-act" data-siri-open="'+esc(m.actionApp)+'">'+esc(m.actionLabel||"Open")+' ›</button>':"")+'</div>').join("")
+          ?hist.map(m=>'<div class="siri-msg '+(m.role==="user"?"user":"bot")+'"><span class="siri-text">'+esc(m.text)+'</span>'+(m.actionApp?'<button type="button" class="siri-act" data-siri-open="'+esc(m.actionApp)+'">'+esc(m.actionLabel||"Open")+' ›</button>':"")+'</div>').join("")
           :'<p class="empty-state">Ask Siri to set timers, control Music, add Notes or Events, check Weather, or place demo calls.</p>')+
         '</div>'+
         '<form class="siri-form" data-siri-form><input name="q" maxlength="180" placeholder="Ask Siri anything…" autocomplete="off" required><button type="submit" aria-label="Send">↑</button></form>'+
@@ -231,31 +358,109 @@
 
       const chat=content.querySelector("#siriChat");
       if(chat)chat.scrollTop=chat.scrollHeight;
+      startWaveLoop(content.querySelector("#siriWaveCanvas"));
+      setVisualState("idle");
 
       const submit=prompt=>{
+        if(busy)return;
         const clean=String(prompt||"").trim();
         if(!clean)return;
-        const res=runCommand(clean);
+        const form=content.querySelector("[data-siri-form]");
+        if(form)form.elements.q.value="";
+        busy=true;
+
+        // 1. Immediately display user message with slide-in animation
+        appendMsgBubble("user",clean,"","","siri-enter-user");
         const list=loadHistory();
         list.push({role:"user",text:clean});
-        list.push({role:"bot",text:res.reply,actionApp:res.action?.app||"",actionLabel:res.action?.label||""});
         saveHistory(list);
-        if(currentApp==="assistant")draw();
+        updateClearButton();
+
+        // 2. Show pulsing thinking state & animated wave
+        setVisualState("thinking","Thinking…");
+        const thinkEl=document.createElement("div");
+        thinkEl.className="siri-msg bot siri-thinking-bubble siri-enter-bot";
+        thinkEl.innerHTML='<span class="siri-dots"><i></i><i></i><i></i></span>';
+        chat?.appendChild(thinkEl);
+        if(chat)chat.scrollTop=chat.scrollHeight;
+
+        const thinkDelay=reduceMotion?20:420;
+        const t1=setTimeout(()=>{
+          if(!content.isConnected||currentApp!=="assistant"){busy=false;return;}
+          const res=runCommand(clean);
+          thinkEl.remove();
+
+          const updated=loadHistory();
+          updated.push({role:"bot",text:res.reply,actionApp:res.action?.app||"",actionLabel:res.action?.label||""});
+          saveHistory(updated);
+
+          if(reduceMotion){
+            appendMsgBubble("bot",res.reply,res.action?.app||"",res.action?.label||"","siri-enter-bot");
+            setVisualState("idle");busy=false;return;
+          }
+
+          // 3. Stream reply smoothly with lively speaking waves
+          setVisualState("speaking","Responding…");
+          const bubble=document.createElement("div");
+          bubble.className="siri-msg bot siri-enter-bot siri-streaming";
+          const span=document.createElement("span");
+          span.className="siri-text";
+          bubble.appendChild(span);
+          chat?.appendChild(bubble);
+
+          const full=res.reply;
+          let idx=0;
+          const step=()=>{
+            if(!bubble.isConnected||currentApp!=="assistant"){busy=false;return;}
+            idx=Math.min(full.length,idx+2);
+            span.textContent=full.slice(0,idx);
+            if(chat)chat.scrollTop=chat.scrollHeight;
+            if(idx<full.length){
+              const tid=setTimeout(step,18);
+              siriTimers.push(tid);
+            }else{
+              bubble.classList.remove("siri-streaming");
+              if(res.action?.app){
+                const btn=document.createElement("button");
+                btn.type="button";
+                btn.className="siri-act siri-act-pop";
+                btn.dataset.siriOpen=res.action.app;
+                btn.textContent=(res.action.label||"Open")+" ›";
+                btn.addEventListener("click",()=>{if(typeof openApp==="function")openApp(res.action.app);});
+                bubble.appendChild(btn);
+                if(chat)chat.scrollTop=chat.scrollHeight;
+              }
+              const doneTid=setTimeout(()=>{setVisualState("idle");busy=false;},280);
+              siriTimers.push(doneTid);
+            }
+          };
+          step();
+        },thinkDelay);
+        siriTimers.push(t1);
       };
 
-      content.querySelector("[data-siri-form]").onsubmit=e=>{e.preventDefault();submit(e.currentTarget.elements.q.value);};
+      const form=content.querySelector("[data-siri-form]");
+      form.onsubmit=e=>{e.preventDefault();submit(e.currentTarget.elements.q.value);};
+      form.elements.q.addEventListener("input",()=>{
+        if(busy)return;
+        setVisualState("listening","Listening…");
+        clearTimeout(inputPulseTimer);
+        inputPulseTimer=setTimeout(()=>{if(!busy)setVisualState("idle");},900);
+      });
       content.querySelectorAll("[data-siri-chip]").forEach(b=>b.onclick=()=>submit(b.dataset.siriChip));
       content.querySelectorAll("[data-siri-open]").forEach(b=>b.onclick=()=>{if(typeof openApp==="function")openApp(b.dataset.siriOpen);});
-      content.querySelector("[data-siri-clear]")?.addEventListener("click",()=>{storage.set(HIST_KEY,"[]");draw();});
+      content.querySelector("[data-siri-clear]")?.addEventListener("click",()=>{stopSiriFX();busy=false;storage.set(HIST_KEY,"[]");drawAll();});
     }
 
-    draw();
+    drawAll();
   }
 
+  window.stopSiriFX=stopSiriFX;
   window.renderSiriApp=renderSiriApp;
   const prevOpen=window.openApp;
   if(typeof prevOpen==="function"){
     window.openApp=function(name){
+      stopSiriFX();
       prevOpen(name);
       if(name==="assistant")renderSiriApp();
     };
