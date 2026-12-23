@@ -1697,3 +1697,160 @@
   .lock-bio-overlay,.lock-bio-card{transition:none!important}
 }
 
+/* Enhanced Frosted Glass & Translucent Styling — Modal Sheets & Control Center */
+
+/* Control Center container & translucent glass controls */
+.control-center{
+  background:linear-gradient(165deg,rgba(232,238,248,.62),rgba(205,214,234,.56))!important;
+  backdrop-filter:blur(34px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(185%)!important;
+}
+.sim-dark .control-center{
+  background:linear-gradient(165deg,rgba(18,22,36,.72),rgba(10,13,24,.78))!important;
+}
+.cc-tile,.cc-quick-btn,.cc-media-card,.cc-slider,.cc-done{
+  backdrop-filter:blur(22px) saturate(175%);
+  -webkit-backdrop-filter:blur(22px) saturate(175%);
+  border:1px solid rgba(255,255,255,.46)!important;
+  box-shadow:0 8px 22px rgba(10,14,28,.12),inset 0 1px 0 rgba(255,255,255,.55)!important;
+}
+.cc-grid .cc-tile{
+  background:rgba(255,255,255,.56)!important;
+  color:#171c2b;
+  transition:background .18s ease,border-color .18s ease,transform .14s ease,box-shadow .18s ease;
+}
+.cc-grid .cc-tile.active{
+  background:linear-gradient(145deg,rgba(52,120,246,.88),rgba(32,96,220,.82))!important;
+  border-color:rgba(255,255,255,.42)!important;
+  color:#fff!important;
+  box-shadow:0 8px 22px rgba(38,108,240,.32),inset 0 1px 0 rgba(255,255,255,.38)!important;
+}
+.cc-media-card{
+  background:rgba(255,255,255,.62)!important;
+  color:#151a28;
+}
+.cc-media-ctl button{
+  background:rgba(255,255,255,.68)!important;
+  border:1px solid rgba(255,255,255,.55);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.cc-media-ctl button.primary{
+  background:rgba(52,120,246,.9)!important;
+  border-color:rgba(255,255,255,.38);
+  color:#fff;
+}
+.cc-slider{
+  background:rgba(255,255,255,.56)!important;
+  border-radius:16px!important;
+}
+.cc-slider .cc-range{
+  background:linear-gradient(to right,rgba(45,108,225,.85) 0%,rgba(45,108,225,.85) var(--range-fill,65%),rgba(255,255,255,.48) var(--range-fill,65%),rgba(255,255,255,.48) 100%)!important;
+}
+.cc-quick-btn{
+  background:rgba(255,255,255,.56)!important;
+  color:#181e2c;
+}
+.cc-quick-btn.active{
+  background:rgba(246,196,67,.88)!important;
+  border-color:rgba(255,255,255,.5)!important;
+  color:#271b00!important;
+}
+.cc-done{
+  background:rgba(255,255,255,.62)!important;
+  color:#171c2b!important;
+  border-radius:999px!important;
+}
+.sim-dark .cc-tile,.sim-dark .cc-quick-btn,.sim-dark .cc-media-card,.sim-dark .cc-slider,.sim-dark .cc-done{
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+.sim-dark .cc-grid .cc-tile,.sim-dark .cc-quick-btn,.sim-dark .cc-slider,.sim-dark .cc-done{
+  background:rgba(34,40,58,.58)!important;
+  color:#f2f5fc!important;
+}
+.sim-dark .cc-media-card{
+  background:rgba(30,36,54,.62)!important;
+  color:#f2f5fc!important;
+}
+.sim-dark .cc-media-meta small,.sim-dark .cc-media-time{color:#b4bed4!important}
+.sim-dark .cc-media-bar{background:rgba(255,255,255,.16)!important}
+.sim-dark .cc-media-ctl button{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.18);color:#f3f5fc}
+
+/* In-app modal sheets (sheets.js) */
+.sim-sheet-backdrop{
+  background:rgba(8,11,20,.46)!important;
+  backdrop-filter:blur(22px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(165%)!important;
+}
+.sim-sheet{
+  background:rgba(255,255,255,.76)!important;
+  border:1px solid rgba(255,255,255,.6)!important;
+  backdrop-filter:blur(28px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(185%)!important;
+  box-shadow:0 26px 64px rgba(6,10,22,.32),inset 0 1px 0 rgba(255,255,255,.75)!important;
+}
+.sim-sheet-field input[type="text"]{
+  background:rgba(255,255,255,.68)!important;
+  border-color:rgba(160,170,196,.42)!important;
+}
+.sim-sheet-btn{
+  background:rgba(255,255,255,.66)!important;
+  border-color:rgba(160,170,196,.38)!important;
+}
+.sim-sheet-btn.primary{
+  background:rgba(52,120,229,.9)!important;
+  border-color:rgba(255,255,255,.32)!important;
+}
+.sim-sheet-btn.danger{
+  background:rgba(255,59,48,.9)!important;
+  border-color:rgba(255,255,255,.28)!important;
+}
+.sim-dark .sim-sheet{
+  background:rgba(24,29,46,.74)!important;
+  border-color:rgba(255,255,255,.18)!important;
+  box-shadow:0 26px 64px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.sim-dark .sim-sheet-field input[type="text"]{
+  background:rgba(12,16,28,.64)!important;
+  border-color:rgba(255,255,255,.18)!important;
+}
+.sim-dark .sim-sheet-btn{
+  background:rgba(46,54,78,.62)!important;
+  border-color:rgba(255,255,255,.16)!important;
+}
+
+/* Creator Network / Hosted App modal sheets */
+.hosted-sheet-backdrop{
+  background:rgba(6,8,16,.54)!important;
+  backdrop-filter:blur(24px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+}
+.hosted-sheet{
+  background:rgba(22,28,46,.78)!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  backdrop-filter:blur(28px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(180%)!important;
+  box-shadow:0 28px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+
+/* Folder, Face ID, Touch ID / Passcode & Notification Center glass depth */
+.hf-backdrop,.face-id-overlay,.lock-bio-overlay{
+  backdrop-filter:blur(24px) saturate(170%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(170%)!important;
+}
+.hf-panel,.face-id-card,.lock-bio-card{
+  backdrop-filter:blur(30px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(185%)!important;
+  box-shadow:0 26px 64px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.hf-panel{background:rgba(244,247,255,.68)!important;border-color:rgba(255,255,255,.58)!important}
+.sim-dark .hf-panel{background:rgba(22,27,42,.7)!important;border-color:rgba(255,255,255,.18)!important}
+.face-id-card,.lock-bio-card{background:rgba(20,25,40,.72)!important;border-color:rgba(255,255,255,.2)!important}
+.notification-center{
+  background:rgba(14,18,30,.72)!important;
+  backdrop-filter:blur(30px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(180%)!important;
+}
+
+
