@@ -8,10 +8,44 @@
     {city:"Tokyo",tz:"Asia/Tokyo"}
   ];
 
-  // Persistent in-memory stopwatch and timer state across app switches
-  let swRunning=false,swStart=0,swElapsed=0,swLaps=[];
+  const SW_KEY="stopwatch-state";
+  function loadSwState(){
+    try{
+      const raw=storage.get(SW_KEY,"");
+      if(raw){
+        const parsed=JSON.parse(raw);
+        if(parsed&&Array.isArray(parsed.laps)){
+          const laps=parsed.laps
+            .map((item,i)=>typeof item==="number"
+              ?{lap:parsed.laps.length-i,split:item,total:item,recordedAt:Date.now()}
+              :{lap:Number(item.lap)||parsed.laps.length-i,split:Math.max(0,Number(item.split)||0),total:Math.max(0,Number(item.total)||0),recordedAt:Number(item.recordedAt)||Date.now()})
+            .filter(x=>Number.isFinite(x.split)&&Number.isFinite(x.total));
+          return {elapsed:Math.max(0,Number(parsed.elapsed)||0),laps};
+        }
+      }
+    }catch{}
+    return {elapsed:0,laps:[]};
+  }
+  const initialSw=loadSwState();
+  // Persistent stopwatch and in-memory timer state across app switches and reloads
+  let swRunning=false,swStart=0,swElapsed=initialSw.elapsed,swLaps=initialSw.laps;
   let tmRunning=false,tmTotal=60,tmRemaining=60,tmEndAt=0,tmInterval=null;
   let activeTab="world",uiTicker=null;
+
+  function saveSwState(){
+    try{
+      storage.set(SW_KEY,JSON.stringify({
+        elapsed:swElapsed,
+        laps:swLaps.slice(0,200)
+      }));
+    }catch{}
+  }
+  function currentSwTotal(){return swRunning?swElapsed+(Date.now()-swStart):swElapsed;}
+  function currentLapElapsed(){
+    const total=currentSwTotal();
+    const lastTotal=swLaps.length?swLaps[0].total:0;
+    return Math.max(0,total-lastTotal);
+  }
 
   function fmtTimer(sec){
     const s=Math.max(0,Math.ceil(sec));
@@ -93,10 +127,12 @@
       '<div class="clock-live-sm" id="clockMainNow"></div>'+
       '<div class="clock-world-list" id="clockWorldList"></div></div>'+
       '<div data-cview="stopwatch" class="'+(activeTab==="stopwatch"?"":"hidden")+'">'+
-      '<div class="clock-face-readout" id="swReadout">'+fmtSw(swRunning?swElapsed+(Date.now()-swStart):swElapsed)+'</div>'+
+      '<div class="clock-face-readout" id="swReadout">'+fmtSw(currentSwTotal())+'</div>'+
+      '<div class="clock-current-lap" id="swCurrentLap">'+(swLaps.length||swRunning?"Lap "+(swLaps.length+1)+" · "+fmtSw(currentLapElapsed()):"Ready to record laps")+'</div>'+
       '<div class="clock-action-row">'+
       '<button type="button" class="clock-btn-sec" id="swLapBtn">'+(swRunning?"Lap":"Reset")+'</button>'+
       '<button type="button" class="clock-btn-pri '+(swRunning?"stop":"")+'" id="swToggleBtn">'+(swRunning?"Stop":"Start")+'</button></div>'+
+      '<div class="clock-laps-summary hidden" id="swSummary"></div>'+
       '<div class="clock-laps" id="swLaps"></div></div>'+
       '<div data-cview="timer" class="'+(activeTab==="timer"?"":"hidden")+'">'+
       '<div class="clock-timer-ring" id="tmRing" style="--pct:'+(tmTotal?Math.round((tmRemaining/tmTotal)*100):100)+'"><span>'+fmtTimer(tmRemaining)+'</span></div>'+
@@ -118,14 +154,51 @@
       }).join("");
     }
     function paintLaps(){
-      const el=content.querySelector("#swLaps");if(!el)return;
-      if(!swLaps.length){el.innerHTML='<p class="empty-state">No laps recorded yet.</p>';return;}
-      const min=Math.min(...swLaps),max=Math.max(...swLaps);
-      el.innerHTML=swLaps.map((ms,i)=>{
-        const num=swLaps.length-i;
-        const cls=swLaps.length>1?(ms===min?"fastest":ms===max?"slowest":""):"";
-        return '<div class="clock-lap-row '+cls+'"><span>Lap '+num+'</span><b>'+fmtSw(ms)+'</b></div>';
-      }).join("");
+      const el=content.querySelector("#swLaps");
+      const summaryEl=content.querySelector("#swSummary");
+      if(!el)return;
+      if(!swLaps.length){
+        if(summaryEl)summaryEl.classList.add("hidden");
+        el.innerHTML='<p class="empty-state">No laps recorded yet. Tap Start, then Lap to track splits.</p>';
+        return;
+      }
+      const splits=swLaps.map(l=>l.split);
+      const best=Math.min(...splits);
+      const worst=Math.max(...splits);
+      const avg=splits.reduce((a,b)=>a+b,0)/splits.length;
+      const hasRange=swLaps.length>1&&best!==worst;
+      const bestIdx=hasRange?swLaps.findIndex(l=>l.split===best):-1;
+      const worstIdx=hasRange?swLaps.findIndex(l=>l.split===worst):-1;
+
+      if(summaryEl){
+        summaryEl.classList.remove("hidden");
+        summaryEl.innerHTML=
+          '<span>'+swLaps.length+' lap'+(swLaps.length===1?"":"s")+' · Avg <b>'+fmtSw(avg)+'</b></span>'+
+          '<button type="button" class="clock-copy-laps" id="swCopyLapsBtn">Copy</button>';
+        summaryEl.querySelector("#swCopyLapsBtn").onclick=()=>{
+          const lines=[...swLaps].reverse().map(l=>{
+            const tag=hasRange&&l.split===best&&swLaps[bestIdx]?.lap===l.lap?" [Best]":hasRange&&l.split===worst&&swLaps[worstIdx]?.lap===l.lap?" [Worst]":"";
+            return "Lap "+l.lap+": "+fmtSw(l.split)+" (Total "+fmtSw(l.total)+")"+tag;
+          });
+          const text=lines.join("\n");
+          if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>simulatorToast?.("Laps copied")).catch(()=>simulatorToast?.("Copy unavailable"));
+          else simulatorToast?.("Copy unavailable");
+        };
+      }
+
+      el.innerHTML=
+        '<div class="clock-lap-head"><span>LAP</span><span>SPLIT</span><span>TOTAL</span></div>'+
+        swLaps.map((item,i)=>{
+          const isBest=i===bestIdx;
+          const isWorst=i===worstIdx;
+          const cls=isBest?"fastest":isWorst?"slowest":"";
+          const badge=isBest?'<em class="lap-badge best">Best</em>':isWorst?'<em class="lap-badge worst">Worst</em>':"";
+          return '<div class="clock-lap-row '+cls+'">'+
+            '<span class="lap-num">Lap '+item.lap+badge+'</span>'+
+            '<b class="lap-split">'+fmtSw(item.split)+'</b>'+
+            '<small class="lap-total">'+fmtSw(item.total)+'</small>'+
+            '</div>';
+        }).join("");
     }
     function paintTimer(){
       const ring=content.querySelector("#tmRing");
@@ -147,15 +220,34 @@
     }));
 
     const swToggle=content.querySelector("#swToggleBtn"),swLap=content.querySelector("#swLapBtn");
+    const updateLapReadout=()=>{
+      const ro=content.querySelector("#swReadout");
+      const cl=content.querySelector("#swCurrentLap");
+      if(ro)ro.textContent=fmtSw(currentSwTotal());
+      if(cl)cl.textContent=(swLaps.length||swRunning)?"Lap "+(swLaps.length+1)+" · "+fmtSw(currentLapElapsed()):"Ready to record laps";
+    };
     swToggle.onclick=()=>{
-      if(swRunning){swElapsed+=Date.now()-swStart;swRunning=false;}
+      if(swRunning){swElapsed+=Date.now()-swStart;swRunning=false;saveSwState();}
       else{swStart=Date.now();swRunning=true;}
       swToggle.textContent=swRunning?"Stop":"Start";swToggle.classList.toggle("stop",swRunning);
       swLap.textContent=swRunning?"Lap":"Reset";
+      updateLapReadout();
     };
     swLap.onclick=()=>{
-      if(swRunning){swLaps.unshift(swElapsed+(Date.now()-swStart));paintLaps();}
-      else{swElapsed=0;swLaps=[];content.querySelector("#swReadout").textContent=fmtSw(0);paintLaps();}
+      if(swRunning){
+        const total=currentSwTotal();
+        const prevTotal=swLaps.length?swLaps[0].total:0;
+        const split=Math.max(0,total-prevTotal);
+        swElapsed=total;swStart=Date.now();
+        swLaps.unshift({lap:swLaps.length+1,split,total,recordedAt:Date.now()});
+        saveSwState();
+        paintLaps();
+        updateLapReadout();
+      }else{
+        swElapsed=0;swLaps=[];saveSwState();
+        paintLaps();
+        updateLapReadout();
+      }
     };
 
     content.querySelectorAll("[data-tm-preset]").forEach(btn=>btn.onclick=()=>{
@@ -181,8 +273,7 @@
       if(!content.isConnected||currentApp!=="clock"){clearInterval(uiTicker);return;}
       if(activeTab==="world")paintWorld();
       if(activeTab==="stopwatch"){
-        const ro=content.querySelector("#swReadout");
-        if(ro)ro.textContent=fmtSw(swRunning?swElapsed+(Date.now()-swStart):swElapsed);
+        updateLapReadout();
       }
       if(activeTab==="timer")paintTimer();
     },80);
