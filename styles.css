@@ -555,3 +555,15 @@
 #controlCenter,#notificationCenter{touch-action:pan-y}
 #screen button,#screen a,#screen input,#screen textarea,#screen select{touch-action:manipulation}
 .home-indicator{height:6px;width:112px;touch-action:none}
+
+/* Calculator app and widget interaction styles */
+.calc-app{padding:4px}
+.calc-display{background:#111;color:#fff;font-size:36px;font-weight:300;text-align:right;padding:18px 14px;border-radius:14px;margin-bottom:12px;letter-spacing:1px;overflow:hidden}
+.calc-tabs{display:flex;gap:6px;margin-bottom:12px}
+.calc-tabs button{flex:1;border:0;border-radius:9px;padding:8px;background:#e5e8ef;color:#333;font-size:10px;font-weight:600}
+.calc-tabs button.active{background:#ff9f0a;color:#fff}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.calc-grid button{height:46px;border:0;border-radius:12px;background:#e2e5ec;color:#111;font-size:15px;font-weight:600;cursor:pointer}
+.calc-grid button.op{background:#ff9f0a;color:#fff}
+.calc-grid button:active{opacity:.75}
+.widgets .widget{cursor:pointer}

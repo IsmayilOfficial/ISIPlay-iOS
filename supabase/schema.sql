@@ -25,6 +25,7 @@ create table if not exists public.ratings(
  mini_app_id uuid not null references public.mini_apps(id) on delete cascade,
  user_id uuid not null references public.profiles(id) on delete cascade,
  rating integer not null check(rating between 1 and 5),
+ comment text check(char_length(comment)<=250),
  created_at timestamptz not null default now(),
  unique(mini_app_id,user_id)
 );

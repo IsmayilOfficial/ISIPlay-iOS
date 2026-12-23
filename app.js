@@ -13,11 +13,12 @@ const appData={
  weather:{title:"Weather",html:`<div style="text-align:center;padding:40px 0"><div style="font-size:54px">☀</div><div style="font-size:48px">18°</div><h2 style="margin:0">Baku</h2><p>Sunny · Sample weather</p></div>`},
  clock:{title:"Clock",html:`<h2>World Clock</h2><div class="settings-row">Baku <span id="liveClock">09:41</span></div><p>Alarm · Stopwatch · Timer</p>`},
  music:{title:"Music",html:`<div style="text-align:center;padding:55px 0"><div style="font-size:65px">♫</div><h2>Music</h2><p>Nothing playing</p><button class="settings-row" style="border:0;width:100%;justify-content:center">▶ Play sample</button></div>`},
- games:{title:"ISIPlay Games",html:`<div class="game-hub"><div class="game-hero"><span class="game-kicker">ISIPLAY ORIGINALS</span><h2>Neon Coast</h2><p>Explore a sun-soaked city, take jobs, race rivals and escape the heat. An original arcade driving game.</p><div class="game-stats"><span>🏙️ Open city</span><span>🚘 4 game modes</span><span>💾 Saved best scores</span></div></div><div class="game-mode-grid"><button data-game-mode="free"><b>🌴 Free Roam</b><small>Explore the city and collect cash.</small></button><button data-game-mode="taxi"><b>🚕 Taxi Rush</b><small>Pick up passengers and reach the drop-off.</small></button><button data-game-mode="race"><b>🏁 Street Race</b><small>Drive through all checkpoints before time runs out.</small></button><button data-game-mode="chase"><b>🚨 Police Chase</b><small>Stay moving and survive the pursuit.</small></button></div><div class="game-start-row"><span>Best score <b id="gameBestScore">0</b></span><button id="gameStart">Start driving →</button></div><div id="gameStage" class="game-stage hidden"><div class="game-hud"><span id="gameModeLabel">FREE ROAM</span><span id="gameScore">Cash $0</span><span id="gameTimer">00:00</span></div><canvas id="neonCityCanvas" width="720" height="520" aria-label="Top-down driving game"></canvas><div class="game-controls"><button data-drive="left">◀</button><button data-drive="up">▲</button><button data-drive="down">▼</button><button data-drive="right">▶</button><button id="gamePause">Ⅱ</button></div><p class="game-help">Keyboard: WASD or arrow keys · On mobile, use the controls. Tap pause to stop.</p><div class="game-result hidden" id="gameResult"><h3 id="gameResultTitle">Mission complete!</h3><p id="gameResultText"></p><button id="gameAgain">Drive again</button></div></div><p class="game-disclaimer">Original fictional game. Not affiliated with or a copy of Grand Theft Auto; no GTA assets, maps or music are used.</p></div>`}
+  games:{title:"ISIPlay Games",html:`<div class="game-hub"><div class="game-hero"><span class="game-kicker">ISIPLAY ORIGINALS</span><h2>Neon Coast</h2><p>Explore a sun-soaked city, take jobs, race rivals and escape the heat. An original arcade driving game.</p><div class="game-stats"><span>🏙️ Open city</span><span>🚘 4 game modes</span><span>💾 Saved best scores</span></div></div><div class="game-mode-grid"><button data-game-mode="free"><b>🌴 Free Roam</b><small>Explore the city and collect cash.</small></button><button data-game-mode="taxi"><b>🚕 Taxi Rush</b><small>Pick up passengers and reach the drop-off.</small></button><button data-game-mode="race"><b>🏁 Street Race</b><small>Drive through all checkpoints before time runs out.</small></button><button data-game-mode="chase"><b>🚨 Police Chase</b><small>Stay moving and survive the pursuit.</small></button></div><div class="game-start-row"><span>Best score <b id="gameBestScore">0</b></span><button id="gameStart">Start driving →</button></div><div id="gameStage" class="game-stage hidden"><div class="game-hud"><span id="gameModeLabel">FREE ROAM</span><span id="gameScore">Cash $0</span><span id="gameTimer">00:00</span></div><canvas id="neonCityCanvas" width="720" height="520" aria-label="Top-down driving game"></canvas><div class="game-controls"><button data-drive="left">◀</button><button data-drive="up">▲</button><button data-drive="down">▼</button><button data-drive="right">▶</button><button id="gamePause">Ⅱ</button></div><p class="game-help">Keyboard: WASD or arrow keys · On mobile, use the controls. Tap pause to stop.</p><div class="game-result hidden" id="gameResult"><h3 id="gameResultTitle">Mission complete!</h3><p id="gameResultText"></p><button id="gameAgain">Drive again</button></div></div><p class="game-disclaimer">Original fictional game. Not affiliated with or a copy of Grand Theft Auto; no GTA assets, maps or music are used.</p></div>`},
+  calculator:{title:"Calculator",html:`<div class="calc-app"><div class="calc-display" id="calcDisplay">0</div><div class="calc-tabs"><button class="active" data-calc-tab="calc">Standard</button><button data-calc-tab="conv">Unit Converter</button></div><div class="calc-panel" data-calc-view="calc"><div class="calc-grid"><button data-c="AC">AC</button><button data-c="+/-">±</button><button data-c="%">%</button><button data-c="/" class="op">÷</button><button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button data-c="*" class="op">×</button><button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button data-c="-" class="op">-</button><button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button data-c="+" class="op">+</button><button data-c="0" style="grid-column:span 2">0</button><button data-c=".">.</button><button data-c="=" class="op">=</button></div></div><div class="calc-panel hidden" data-calc-view="conv"><label class="hosted-field">Conversion Type<select data-conv-type><option value="length">Length (Meters ⇄ Feet)</option><option value="weight">Weight (Kg ⇄ Lbs)</option><option value="temp">Temperature (°C ⇄ °F)</option></select></label><label class="hosted-field">Input Value<input type="number" data-conv-input value="1" step="any"></label><div class="settings-row">Result <b data-conv-result>3.28 ft</b></div></div></div>`}
 };
 function showHome(){stopNeonGame();locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
 function showLock(){stopNeonGame();locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
-function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();}
+function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();if(name==="calculator")initCalculator();}
 
 /* ISIPlay original arcade driving collection */
 let neonGame=null;
@@ -82,6 +83,37 @@ function startNeonGame(mode){
  }
  draw();g.raf=requestAnimationFrame(frame);
 }
+
+function initCalculator(){
+ const root=$("appContent");if(!root)return;
+ root.querySelectorAll("[data-calc-tab]").forEach(b=>b.onclick=()=>{
+  root.querySelectorAll("[data-calc-tab]").forEach(x=>x.classList.toggle("active",x===b));
+  root.querySelectorAll("[data-calc-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.calcView!==b.dataset.calcTab));
+ });
+ let current="0",prev="",op=null,resetNext=false;
+ const display=root.querySelector("#calcDisplay");
+ root.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>{
+  const val=b.dataset.c;
+  if(val==="AC"){current="0";prev="";op=null;resetNext=false;}
+  else if(val==="+/-"){current=String(Number(current)*-1);}
+  else if(val==="%"){current=String(Number(current)/100);}
+  else if("+-*/".includes(val)){prev=current;op=val;resetNext=true;}
+  else if(val==="="){if(op&&prev){try{current=String(eval(prev+op+current));}catch{current="Error";}op=null;prev="";resetNext=true;}}
+  else{if(current==="0"||resetNext){current=val;resetNext=false;}else{if(current.length<12)current+=val;}}
+  display.textContent=current;
+ }});
+ const convType=root.querySelector("[data-conv-type]"),convInput=root.querySelector("[data-conv-input]"),convResult=root.querySelector("[data-conv-result]");
+ function computeConv(){
+  const v=Number(convInput.value)||0,type=convType.value;
+  if(type==="length")convResult.textContent=(v*3.28084).toFixed(2)+" ft";
+  else if(type==="weight")convResult.textContent=(v*2.20462).toFixed(2)+" lbs";
+  else convResult.textContent=((v*9/5)+32).toFixed(1)+" °F";
+ }
+ if(convType&&convInput){convType.onchange=computeConv;convInput.oninput=computeConv;}
+}
+
+document.querySelector(".weather-widget")?.addEventListener("click",()=>openApp("weather"));
+document.querySelector(".calendar-widget")?.addEventListener("click",()=>openApp("calendar"));
 
 function toggleCC(){if(locked)return;cc.classList.toggle("hidden");$("screenState").textContent=cc.classList.contains("hidden")?(currentApp||"Home"):"Control Center";}
 $("unlockBtn").addEventListener("click",simulateFaceIDUnlock);$("homeIndicator").addEventListener("click",()=>currentApp?showHome():showLock());$("appBack").addEventListener("click",showHome);$("appClose").addEventListener("click",showHome);$("ccDone").addEventListener("click",()=>{cc.classList.add("hidden");$("screenState").textContent="Home";});
