@@ -44,7 +44,7 @@
       const secs=u.startsWith("h")?n*3600:u.startsWith("s")?n:n*60;
       if(window.isiplayClockTimer){
         window.isiplayClockTimer.start(secs);
-        return {reply:"Started a "+formatDuration(secs)+" timer. You can track it in the Dynamic Island.",action:{label:"View Timer",fn:()=>window.isiplayClockTimer.openTimer()}};
+        return {reply:"Started a "+formatDuration(secs)+" timer. You can track it in the Dynamic Island.",action:{label:"View Timer",app:"clock",fn:()=>window.isiplayClockTimer?.openTimer?.()}};
       }
     }
 
@@ -213,8 +213,10 @@
 
   let siriRaf=0;
   let siriTimers=[];
+  let inputPulseTimer=null;
   function stopSiriFX(){
     if(siriRaf){cancelAnimationFrame(siriRaf);siriRaf=0;}
+    if(inputPulseTimer){clearTimeout(inputPulseTimer);inputPulseTimer=null;}
     siriTimers.forEach(id=>clearTimeout(id));
     siriTimers=[];
   }
@@ -228,7 +230,6 @@
     let energy=0.22,targetEnergy=0.22;
     let phase=0;
     let busy=false;
-    let inputPulseTimer=null;
 
     function setVisualState(next,labelText){
       state=next;
@@ -426,7 +427,10 @@
                 btn.className="siri-act siri-act-pop";
                 btn.dataset.siriOpen=res.action.app;
                 btn.textContent=(res.action.label||"Open")+" ›";
-                btn.addEventListener("click",()=>{if(typeof openApp==="function")openApp(res.action.app);});
+                btn.addEventListener("click",()=>{
+                  if(typeof res.action.fn==="function")res.action.fn();
+                  else if(typeof openApp==="function")openApp(res.action.app);
+                });
                 bubble.appendChild(btn);
                 if(chat)chat.scrollTop=chat.scrollHeight;
               }
