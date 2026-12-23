@@ -88,11 +88,17 @@
 
   function getCalendarSummary(){
     const now=new Date();
+    const day=now.toLocaleDateString([],{weekday:"short"}).toUpperCase()+" "+now.getDate();
+    const nextEv=window.isiplayNextCalendarEvent?.();
+    if(nextEv){
+      const lbl=nextEv.time||nextEv.title;
+      return {day,text:String(nextEv.title||lbl).slice(0,12)};
+    }
     const key=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     const events=typeof readSavedList==="function"?readSavedList("calendar-events"):[];
     const today=events.filter(e=>e.date===key);
     return {
-      day:now.toLocaleDateString([],{weekday:"short"}).toUpperCase()+" "+now.getDate(),
+      day,
       text:today.length?today.length+" event"+(today.length===1?"":"s"):"Clear"
     };
   }

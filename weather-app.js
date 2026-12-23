@@ -167,11 +167,18 @@
       const now=new Date();
       const todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
       const weekday=now.toLocaleDateString([],{weekday:"long"}).toUpperCase();
-      const events=typeof readSavedList==="function"?readSavedList("calendar-events"):[];
-      const todayEvents=events.filter(e=>e.date===todayKey);
-      let label="No events today";
-      if(todayEvents.length===1)label=String(todayEvents[0].title||"1 event").slice(0,22);
-      else if(todayEvents.length>1)label=todayEvents.length+" events today";
+      const nextEv=window.isiplayNextCalendarEvent?.();
+      let label="No upcoming events";
+      if(nextEv){
+        const dayLbl=window.isiplayFormatCalDay?window.isiplayFormatCalDay(nextEv.date):nextEv.date;
+        const when=nextEv.time?(dayLbl==="Today"?nextEv.time:dayLbl+" "+nextEv.time):dayLbl;
+        label=(when+" · "+nextEv.title).slice(0,24);
+      }else{
+        const events=typeof readSavedList==="function"?readSavedList("calendar-events"):[];
+        const todayEvents=events.filter(e=>e.date===todayKey);
+        if(todayEvents.length===1)label=String(todayEvents[0].title||"1 event").slice(0,22);
+        else if(todayEvents.length>1)label=todayEvents.length+" events today";
+      }
       cEl.innerHTML=
         '<span class="widget-kicker">'+esc(weekday)+'</span>'+
         '<strong>'+now.getDate()+'</strong>'+

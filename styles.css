@@ -1162,3 +1162,99 @@
 .lock-notice{margin:12px auto 0;width:calc(100% - 28px);box-sizing:border-box}
 .watch-device .lock-live-widgets,.watch-device .lock-media-card{display:none!important}
 .map-route-link{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:7px 11px;border-radius:10px;background:#3478e5;color:#fff;font-size:11px;font-weight:700;text-decoration:none}
+
+
+/* Live Control Center enhancements */
+.control-center{overflow-y:auto;padding-bottom:32px}
+.cc-grid{grid-template-columns:repeat(4,1fr)!important;gap:7px!important}
+.cc-grid .cc-tile{height:58px!important;padding:7px 4px!important;text-align:center!important;font-size:16px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cc-grid .cc-tile small{font-size:7.6px!important;margin-top:3px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cc-media-card{margin-top:11px;border-radius:16px;padding:10px;background:#ffffffd8;color:#171821;box-shadow:0 6px 18px #0001;display:grid;gap:7px}
+.cc-media-top{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.cc-media-art{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:15px;color:#fff;flex:none}
+.cc-media-meta{flex:1;min-width:0}
+.cc-media-meta b,.cc-media-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-media-meta b{font-size:11.5px}
+.cc-media-meta small{font-size:9px;color:#6c7386}
+.cc-media-time{font-size:9.5px;font-weight:700;color:#5d6478;font-variant-numeric:tabular-nums;flex:none}
+.cc-media-bar{height:4px;border-radius:99px;background:#dde1ec;overflow:hidden}
+.cc-media-bar i{display:block;height:100%;background:#3478e5;border-radius:99px}
+.cc-media-ctl{display:flex;justify-content:center;gap:14px}
+.cc-media-ctl button{border:0;border-radius:50%;width:30px;height:30px;background:#e8ecf5;color:#1c2130;font-size:12px;cursor:pointer;display:grid;place-items:center}
+.cc-media-ctl button.primary{background:#3478e5;color:#fff;font-size:13px}
+.cc-quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px}
+.cc-quick-btn{border:0;border-radius:14px;background:#ffffffcc;color:#1f2433;padding:8px 4px;display:grid;justify-items:center;gap:2px;cursor:pointer;font:inherit}
+.cc-quick-btn span{font-size:16px;line-height:1}
+.cc-quick-btn small{font-size:8.5px;font-weight:700}
+.cc-quick-btn.active{background:#f6c443;color:#271b00}
+.screen.torch-active::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:41px;box-shadow:inset 0 0 38px 8px #fff5cc;z-index:70}
+
+/* Upgraded Calendar App (times, color tags, notes, Upcoming agenda) */
+.cal-tabs,.ph-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:#e5e8f2;padding:3px;border-radius:10px;margin-bottom:10px}
+.ph-tabs{grid-template-columns:repeat(4,1fr)}
+.cal-tabs button,.ph-tabs button{border:0;border-radius:8px;background:transparent;color:#4e5568;font:inherit;font-size:10px;font-weight:700;padding:5px 3px;cursor:pointer}
+.cal-tabs button.active,.ph-tabs button.active{background:#fff;color:#171821;box-shadow:0 1px 4px #0002}
+.calendar-day.is-today{outline:1.5px solid #3478e5}
+.cal-dots{display:flex;gap:2px;justify-content:center;margin-top:1px}
+.cal-dots i{width:4px;height:4px;border-radius:50%;display:block;position:static!important}
+.cal-agenda{display:grid;gap:6px;margin:8px 0}
+.cal-ev-card{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e3e6ef;border-left:4px solid var(--ev-color,#3478e5);border-radius:10px;padding:8px 10px}
+.cal-ev-body{min-width:0;display:grid;gap:2px}
+.cal-ev-body b{font-size:11.5px;color:#171821}
+.cal-ev-body small{font-size:9.5px;color:#6c7386;font-weight:600}
+.cal-ev-body p{margin:0!important;font-size:10px;color:#555d70;line-height:1.35!important}
+.cal-ev-del{border:0;background:transparent;color:#a0a6b8;font-size:16px;font-weight:700;cursor:pointer;padding:0 4px;line-height:1}
+.cal-ev-del.confirming{background:#ff3b30;color:#fff;border-radius:6px;font-size:11px;padding:2px 6px}
+.cal-add-form{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:12px;background:#fff;border:1px solid #e3e6ef}
+.cal-add-form input{width:100%;box-sizing:border-box;border:1px solid #d5dae7;border-radius:8px;padding:6px 9px;font:inherit;font-size:11px;background:#f8f9fc;color:#171821}
+.cal-add-row{display:flex;align-items:center;gap:8px}
+.cal-add-row input[type="time"]{width:106px;flex:none}
+.cal-swatches{display:flex;gap:5px;flex:1;justify-content:flex-end}
+.cal-swatch{width:16px;height:16px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.cal-swatch.active{border-color:#171821;transform:scale(1.1)}
+.cal-add-form button[type="submit"]{border:0;border-radius:9px;background:#3478e5;color:#fff;font:inherit;font-size:11px;font-weight:700;padding:7px;cursor:pointer}
+.sim-dark .cal-tabs,.sim-dark .ph-tabs{background:#1b2030}
+.sim-dark .cal-tabs button,.sim-dark .ph-tabs button{color:#a1aac2}
+.sim-dark .cal-tabs button.active,.sim-dark .ph-tabs button.active{background:#2d354f;color:#fff}
+.sim-dark .cal-ev-card,.sim-dark .cal-add-form{background:#1c2130;border-color:#313952;color:#f1f4fb}
+.sim-dark .cal-ev-body b{color:#f3f5fb}
+.sim-dark .cal-ev-body small,.sim-dark .cal-ev-body p{color:#9ca5bc}
+.sim-dark .cal-add-form input{background:#121624;border-color:#343c57;color:#f1f4fb}
+.sim-dark .cal-swatch.active{border-color:#fff}
+
+/* Upgraded Phone App (Favorites, Recents, Contacts, DTMF Keypad) */
+.ph-head{display:flex;align-items:center;justify-content:space-between}
+.ph-head h2{margin:0 0 8px!important}
+.ph-clear-btn,.ph-add-btn{border:0;border-radius:999px;background:#3478e5;color:#fff;font:inherit;font-size:10px;font-weight:700;padding:4px 10px;cursor:pointer;margin-bottom:8px}
+.ph-clear-btn{background:#e5e8f2;color:#2b3040}
+.ph-search{width:100%;box-sizing:border-box;border:1px solid #d5dae7;border-radius:10px;padding:7px 10px;font:inherit;font-size:11px;background:#fff;color:#171821;margin-bottom:8px}
+.ph-add-form{display:grid;gap:6px;background:#fff;border:1px solid #e3e6ef;border-radius:11px;padding:9px;margin-bottom:8px}
+.ph-add-form input{width:100%;box-sizing:border-box;border:1px solid #d5dae7;border-radius:8px;padding:6px 9px;font:inherit;font-size:11px;background:#f8f9fc;color:#171821}
+.ph-add-form button{border:0;border-radius:8px;background:#23a357;color:#fff;font:inherit;font-size:10.5px;font-weight:700;padding:6px;cursor:pointer}
+.ph-list{display:grid;gap:6px}
+.ph-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #e3e6ef;border-radius:11px;background:#fff;color:#171821;padding:8px 9px;cursor:default}
+.ph-log-row{cursor:pointer}
+.ph-avatar{width:32px;height:32px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;flex:none}
+.ph-dir{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;background:#e8f5ee;color:#1b944f}
+.ph-dir.incoming{background:#e8f0fe;color:#2868d4}
+.ph-meta{flex:1;min-width:0;display:grid;gap:1px}
+.ph-meta b{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-meta small{font-size:9.5px;color:#747b90}
+.ph-call-chip{width:28px;height:28px;border:0;border-radius:50%;background:#e3f8ec;color:#18924d;font-size:13px;cursor:pointer;flex:none}
+.ph-redial{color:#23a357;font-size:14px}
+.ph-mini{border:0;background:transparent;color:#9399ad;font-size:14px;cursor:pointer;padding:2px 4px}
+.ph-mini.on{color:#f5a600}
+.ph-mini.del.confirming{background:#ff3b30;color:#fff;border-radius:6px;font-size:10px;padding:2px 6px}
+.ph-display{text-align:center;font-size:21px;font-weight:600;letter-spacing:.3px;min-height:30px;margin:10px 0 12px;color:#171821;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:216px;margin:0 auto}
+.ph-key{height:50px;border:0;border-radius:50%;background:#e5e8f2;color:#171821;font-size:20px;font-weight:500;cursor:pointer}
+.ph-key:active{background:#cfd5e6}
+.ph-dial-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 10px}
+.ph-call-big{width:54px;height:54px;border:0;border-radius:50%;background:#23a357;color:#fff;font-size:22px;cursor:pointer}
+.ph-sec{width:40px;height:40px;border:0;border-radius:50%;background:#e5e8f2;color:#2b3040;font-size:14px;font-weight:700;cursor:pointer}
+.ph-sim-in{display:block;width:100%;border:1px solid #d5dae7;border-radius:10px;background:#fff;color:#2b3040;font:inherit;font-size:10.5px;font-weight:700;padding:7px;cursor:pointer;margin-top:4px}
+.sim-dark .ph-search,.sim-dark .ph-add-form,.sim-dark .ph-row,.sim-dark .ph-sim-in{background:#1c2130;border-color:#313952;color:#f1f4fb}
+.sim-dark .ph-add-form input{background:#121624;border-color:#343c57;color:#f1f4fb}
+.sim-dark .ph-meta small{color:#9ca5bc}
+.sim-dark .ph-display{color:#f3f5fb}
+.sim-dark .ph-key,.sim-dark .ph-sec,.sim-dark .ph-clear-btn{background:#252c42;color:#f1f4fb}
