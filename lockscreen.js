@@ -39,6 +39,65 @@
       });
     }
 
+    // Unlock method quick switcher (Face ID / Touch ID / Passcode)
+    const unlockRow=document.createElement("div");
+    unlockRow.className="lock-auth-switch";
+    unlockRow.id="lockAuthSwitch";
+    unlockRow.setAttribute("role","group");
+    unlockRow.setAttribute("aria-label","Unlock method");
+    unlockRow.innerHTML=
+      '<button type="button" data-auth-mode="faceid">Face ID</button>'+
+      '<button type="button" data-auth-mode="touchid">Touch ID</button>'+
+      '<button type="button" data-auth-mode="passcode">Passcode</button>';
+    const unlockBtn=document.getElementById("unlockBtn");
+    if(unlockBtn)unlockBtn.before(unlockRow);
+    else lockEl.appendChild(unlockRow);
+
+    if(studio&&!studio.querySelector("[data-lock-auth-select]")){
+      const note=studio.querySelector(".feature-note");
+      const wrap=document.createElement("label");
+      wrap.className="feature-check lock-auth-pref";
+      wrap.innerHTML='<span>Unlock method </span><select data-lock-auth-select>'+
+        '<option value="faceid">Face ID</option>'+
+        '<option value="touchid">Touch ID</option>'+
+        '<option value="passcode">Passcode</option>'+
+      '</select>';
+      const sel=wrap.querySelector("select");
+      sel.value=getUnlockMode();
+      sel.addEventListener("change",e=>{
+        setUnlockMode(e.target.value);
+      });
+      if(note)note.before(wrap);else studio.appendChild(wrap);
+    }
+
+    unlockRow.addEventListener("click",e=>{
+      const btn=e.target.closest("[data-auth-mode]");
+      if(!btn)return;
+      e.stopPropagation();
+      const mode=btn.dataset.authMode;
+      setUnlockMode(mode);
+      if(mode==="touchid")openTouchID();
+      else if(mode==="passcode")openPasscode();
+      else if(typeof simulateFaceIDUnlock==="function")simulateFaceIDUnlock();
+    });
+
+    // Intercept main unlock button when Touch ID or Passcode is selected
+    if(unlockBtn&&!unlockBtn.dataset.authWrapped){
+      unlockBtn.dataset.authWrapped="1";
+      unlockBtn.addEventListener("click",e=>{
+        const mode=getUnlockMode();
+        if(mode==="touchid"){
+          e.stopImmediatePropagation();
+          openTouchID();
+        }else if(mode==="passcode"){
+          e.stopImmediatePropagation();
+          openPasscode();
+        }
+      },true);
+    }
+
+    syncUnlockUI();
+
     widgets.addEventListener("click",e=>{
       const tile=e.target.closest("[data-lock-open]");
       if(!tile)return;
@@ -62,6 +121,188 @@
     });
 
     return lockEl;
+  }
+
+  let authTimer=0;
+  let authOverlay=null;
+
+  function getUnlockMode(){
+    const v=storage.get("unlock-method","faceid");
+    return (v==="touchid"||v==="passcode")?v:"faceid";
+  }
+
+  function setUnlockMode(mode){
+    const safe=(mode==="touchid"||mode==="passcode")?mode:"faceid";
+    storage.set("unlock-method",safe);
+    syncUnlockUI();
+  }
+
+  function syncUnlockUI(){
+    const mode=getUnlockMode();
+    document.querySelectorAll("#lockAuthSwitch [data-auth-mode]").forEach(btn=>{
+      btn.classList.toggle("active",btn.dataset.authMode===mode);
+      btn.setAttribute("aria-pressed",btn.dataset.authMode===mode?"true":"false");
+    });
+    const sel=document.querySelector("[data-lock-auth-select]");
+    if(sel&&sel.value!==mode)sel.value=mode;
+    const hint=document.getElementById("unlockBtn");
+    if(hint){
+      hint.textContent=mode==="touchid"?"Tap for Touch ID":mode==="passcode"?"Tap to enter Passcode":"Swipe up to unlock";
+    }
+  }
+
+  function closeAuthOverlay(){
+    if(authTimer){clearTimeout(authTimer);authTimer=0;}
+    if(authOverlay){
+      const node=authOverlay;
+      authOverlay=null;
+      node.classList.remove("visible");
+      setTimeout(()=>node.remove(),180);
+    }
+  }
+
+  function completeUnlock(){
+    window.isiplayHaptics?.unlock?.();
+    if(authTimer){clearTimeout(authTimer);authTimer=0;}
+    authTimer=setTimeout(()=>{
+      closeAuthOverlay();
+      if(typeof showHome==="function")showHome();
+    },420);
+  }
+
+  function openTouchID(){
+    const screen=document.getElementById("screen");
+    if(!screen)return;
+    closeAuthOverlay();
+    if(typeof cancelFaceID==="function")cancelFaceID();
+
+    const overlay=document.createElement("div");
+    overlay.className="lock-bio-overlay";
+    overlay.id="lockTouchIDSheet";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label","Touch ID unlock");
+    overlay.innerHTML=
+      '<div class="lock-bio-card">'+
+        '<button type="button" class="touchid-sensor" data-touch-sensor aria-label="Press or tap Touch ID fingerprint sensor">'+
+          '<svg viewBox="0 0 64 64" aria-hidden="true">'+
+            '<path class="fp-ring r1" d="M22 14a16 16 0 0 1 20 0"/>'+
+            '<path class="fp-ring r2" d="M14 27a18 18 0 0 1 36 0c0 9-2 17-7 23"/>'+
+            '<path class="fp-ring r3" d="M20 28a12 12 0 0 1 24 0c0 8-2 15-6 21"/>'+
+            '<path class="fp-ring r4" d="M26 29a6 6 0 0 1 12 0c0 7-1.5 13-5 19"/>'+
+            '<path class="fp-ring r5" d="M32 29c0 6-1 11-3.5 16"/>'+
+            '<path class="fp-ring r6" d="M18 39a28 28 0 0 1-3 9"/>'+
+          '</svg>'+
+          '<span class="touchid-scan-ring" aria-hidden="true"></span>'+
+        '</button>'+
+        '<strong class="lock-bio-title" id="touchIdStatus">Touch ID</strong>'+
+        '<small class="lock-bio-sub" id="touchIdSub">Tap or hold the fingerprint sensor</small>'+
+        '<div class="lock-bio-actions">'+
+          '<button type="button" class="lock-bio-alt" data-switch-passcode>Use Passcode</button>'+
+          '<button type="button" class="lock-bio-cancel" data-bio-cancel>Cancel</button>'+
+        '</div>'+
+      '</div>';
+
+    let scanning=false;
+    const sensor=overlay.querySelector("[data-touch-sensor]");
+    const status=overlay.querySelector("#touchIdStatus");
+    const sub=overlay.querySelector("#touchIdSub");
+
+    function startScan(){
+      if(scanning)return;
+      scanning=true;
+      window.isiplayHaptics?.tap?.();
+      sensor.classList.add("scanning");
+      status.textContent="Scanning…";
+      sub.textContent="Reading fingerprint pattern";
+      const delay=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?220:780;
+      authTimer=setTimeout(()=>{
+        if(!overlay.isConnected)return;
+        sensor.classList.remove("scanning");
+        sensor.classList.add("matched");
+        status.textContent="Touch ID matched";
+        sub.textContent="Unlocking iPhone…";
+        completeUnlock();
+      },delay);
+    }
+
+    sensor.addEventListener("pointerdown",startScan);
+    sensor.addEventListener("click",startScan);
+    overlay.querySelector("[data-switch-passcode]").addEventListener("click",()=>{
+      setUnlockMode("passcode");
+      openPasscode();
+    });
+    overlay.querySelector("[data-bio-cancel]").addEventListener("click",closeAuthOverlay);
+    overlay.addEventListener("click",e=>{if(e.target===overlay)closeAuthOverlay();});
+
+    authOverlay=overlay;
+    screen.appendChild(overlay);
+    requestAnimationFrame(()=>overlay.classList.add("visible"));
+  }
+
+  function openPasscode(){
+    const screen=document.getElementById("screen");
+    if(!screen)return;
+    closeAuthOverlay();
+    if(typeof cancelFaceID==="function")cancelFaceID();
+
+    let entered="";
+    const keys=["1","2","3","4","5","6","7","8","9","","0","⌫"];
+    const overlay=document.createElement("div");
+    overlay.className="lock-bio-overlay";
+    overlay.id="lockPasscodeSheet";
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label","Passcode unlock");
+    overlay.innerHTML=
+      '<div class="lock-bio-card passcode-card">'+
+        '<strong class="lock-bio-title" id="pcStatus">Enter Passcode</strong>'+
+        '<div class="pc-dots" aria-label="6 digit passcode">'+
+          '<i></i><i></i><i></i><i></i><i></i><i></i>'+
+        '</div>'+
+        '<small class="lock-bio-sub">Demo mode · enter any 6 digits</small>'+
+        '<div class="pc-keypad">'+
+          keys.map(k=>k?'<button type="button" class="pc-key" data-pc-key="'+k+'">'+k+'</button>':'<span></span>').join("")+
+        '</div>'+
+        '<div class="lock-bio-actions">'+
+          '<button type="button" class="lock-bio-alt" data-switch-touch>Try Touch ID</button>'+
+          '<button type="button" class="lock-bio-cancel" data-bio-cancel>Cancel</button>'+
+        '</div>'+
+      '</div>';
+
+    const dots=overlay.querySelectorAll(".pc-dots i");
+    const status=overlay.querySelector("#pcStatus");
+    const card=overlay.querySelector(".passcode-card");
+
+    function updateDots(){
+      dots.forEach((d,i)=>d.classList.toggle("filled",i<entered.length));
+    }
+
+    overlay.querySelectorAll("[data-pc-key]").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        if(card.classList.contains("accepted"))return;
+        const val=btn.dataset.pcKey;
+        if(val==="⌫")entered=entered.slice(0,-1);
+        else if(entered.length<6)entered+=val;
+        updateDots();
+        if(entered.length===6){
+          card.classList.add("accepted");
+          status.textContent="Passcode accepted";
+          completeUnlock();
+        }
+      });
+    });
+
+    overlay.querySelector("[data-switch-touch]").addEventListener("click",()=>{
+      setUnlockMode("touchid");
+      openTouchID();
+    });
+    overlay.querySelector("[data-bio-cancel]").addEventListener("click",closeAuthOverlay);
+    overlay.addEventListener("click",e=>{if(e.target===overlay)closeAuthOverlay();});
+
+    authOverlay=overlay;
+    screen.appendChild(overlay);
+    requestAnimationFrame(()=>overlay.classList.add("visible"));
   }
 
   function getWeatherSummary(){
@@ -154,6 +395,7 @@
 
   function refresh(){
     ensureUI();
+    syncUnlockUI();
     renderWidgets();
     if(window.isiplayMusic)renderMedia(window.isiplayMusic.getState());
   }
@@ -167,6 +409,13 @@
     setInterval(renderWidgets,15000);
   }
 
+  window.isiplayLockAuth={
+    getMode:getUnlockMode,
+    setMode:setUnlockMode,
+    openTouchID,
+    openPasscode,
+    close:closeAuthOverlay
+  };
   window.isiplayRefreshLock=refresh;
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
   else init();

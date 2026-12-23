@@ -1551,3 +1551,149 @@
   .phone.haptic-unlock-pulse,.phone.haptic-toggle-pulse{animation:none!important}
 }
 
+/* Lock Screen Touch ID & Passcode Unlock Alternative */
+.lock-auth-switch{
+  position:absolute;
+  left:50%;
+  bottom:52px;
+  transform:translateX(-50%);
+  display:inline-flex;
+  gap:2px;
+  padding:3px;
+  border-radius:999px;
+  background:rgba(12,16,28,.48);
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  z-index:12;
+}
+.lock-auth-switch button{
+  border:0;
+  border-radius:999px;
+  padding:4px 9px;
+  background:transparent;
+  color:rgba(255,255,255,.78);
+  font-size:8.5px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .16s ease,color .16s ease,transform .14s ease;
+}
+.lock-auth-switch button.active{background:rgba(255,255,255,.92);color:#141824}
+.lock-auth-switch button:active{transform:scale(.92)}
+.watch-device .lock-auth-switch{display:none!important}
+.ipad-device .lock-auth-switch{bottom:58px}
+.ipad-device .lock-auth-switch button{padding:5px 12px;font-size:9.5px}
+.lock-auth-pref select{margin-left:6px;border-radius:7px;border:1px solid #d0d5e2;background:#f7f8fc;color:#171821;font-size:10px;padding:2px 6px}
+.sim-dark .lock-auth-pref select{background:#181d2c;color:#f1f4fa;border-color:#353d56}
+
+.lock-bio-overlay{
+  position:absolute;
+  inset:0;
+  z-index:62;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(7,10,18,.68);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  opacity:0;
+  transition:opacity .18s ease;
+}
+.lock-bio-overlay.visible{opacity:1}
+.lock-bio-card{
+  width:min(266px,100%);
+  border-radius:26px;
+  padding:22px 18px 16px;
+  background:rgba(22,27,42,.92);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+  color:#f5f7fc;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:8px;
+  transform:scale(.9) translateY(8px);
+  transition:transform .24s cubic-bezier(.18,1.15,.32,1);
+}
+.lock-bio-overlay.visible .lock-bio-card{transform:scale(1) translateY(0)}
+.lock-bio-title{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.lock-bio-sub{font-size:10px;color:#aeb7cc}
+
+.touchid-sensor{
+  position:relative;
+  width:84px;
+  height:84px;
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.22);
+  background:radial-gradient(circle,rgba(255,69,58,.14),rgba(255,255,255,.04));
+  color:#ff6b6b;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  padding:12px;
+  margin-bottom:4px;
+  transition:transform .16s ease,border-color .22s ease,color .22s ease,background .22s ease;
+}
+.touchid-sensor:active{transform:scale(.92)}
+.touchid-sensor svg{width:56px;height:56px;display:block}
+.touchid-sensor .fp-ring{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.7;
+  stroke-linecap:round;
+  opacity:.52;
+  transition:opacity .22s ease,stroke .22s ease;
+}
+.touchid-sensor.scanning{
+  color:#ff453a;
+  border-color:rgba(255,69,58,.65);
+  background:radial-gradient(circle,rgba(255,69,58,.24),rgba(255,69,58,.05));
+}
+.touchid-sensor.scanning .fp-ring{animation:fp-glow .7s ease-in-out infinite alternate}
+.touchid-sensor.scanning .r2{animation-delay:.08s}
+.touchid-sensor.scanning .r3{animation-delay:.16s}
+.touchid-sensor.scanning .r4{animation-delay:.24s}
+.touchid-sensor.scanning .r5{animation-delay:.32s}
+.touchid-sensor.scanning .r6{animation-delay:.4s}
+@keyframes fp-glow{from{opacity:.3}to{opacity:1}}
+.touchid-scan-ring{
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  border:2px solid transparent;
+  pointer-events:none;
+}
+.touchid-sensor.scanning .touchid-scan-ring{
+  border-top-color:#ff6b6b;
+  border-right-color:rgba(255,107,107,.35);
+  animation:touchid-spin .85s linear infinite;
+}
+@keyframes touchid-spin{to{transform:rotate(360deg)}}
+.touchid-sensor.matched{
+  color:#30d158;
+  border-color:rgba(48,209,88,.75);
+  background:radial-gradient(circle,rgba(48,209,88,.24),rgba(48,209,88,.06));
+}
+.touchid-sensor.matched .fp-ring{opacity:1;stroke:#30d158}
+
+.pc-dots{display:flex;gap:10px;margin:4px 0 2px}
+.pc-dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:transparent;transition:background .12s ease,border-color .12s ease,transform .12s ease}
+.pc-dots i.filled{background:#fff;border-color:#fff;transform:scale(1.08)}
+.passcode-card.accepted .pc-dots i.filled{background:#30d158;border-color:#30d158}
+.pc-keypad{display:grid;grid-template-columns:repeat(3,54px);gap:9px;margin:8px 0 6px}
+.pc-key{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.12);color:#fff;font-size:20px;font-weight:500;cursor:pointer;display:grid;place-items:center;transition:background .12s ease,transform .1s ease}
+.pc-key:active{background:rgba(255,255,255,.32);transform:scale(.92)}
+
+.lock-bio-actions{display:flex;gap:8px;width:100%;margin-top:6px}
+.lock-bio-actions button{flex:1;border:0;border-radius:12px;padding:8px 6px;font-size:10.5px;font-weight:700;cursor:pointer}
+.lock-bio-alt{background:rgba(90,152,255,.22);color:#a7c7ff}
+.lock-bio-cancel{background:rgba(255,255,255,.12);color:#e4e9f5}
+
+@media (prefers-reduced-motion:reduce){
+  .touchid-sensor.scanning .fp-ring,.touchid-sensor.scanning .touchid-scan-ring{animation:none!important}
+  .lock-bio-overlay,.lock-bio-card{transition:none!important}
+}
+
