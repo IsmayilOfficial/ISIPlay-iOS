@@ -1542,3 +1542,12 @@
   .hf-backdrop,.hf-panel,.app-icon,.dock .app-icon,.widget,.home-appearance-tools button{transition:none!important}
 }
 
+/* Subtle tactile micro-pulse accompanying navigator.vibrate() on unlock & toggles */
+.phone.haptic-unlock-pulse{animation:haptic-unlock .2s ease-out}
+.phone.haptic-toggle-pulse{animation:haptic-toggle .13s ease-out}
+@keyframes haptic-unlock{0%{transform:scale(1)}35%{transform:scale(1.008) translateY(-1px)}70%{transform:scale(.997)}100%{transform:scale(1)}}
+@keyframes haptic-toggle{0%{transform:scale(1)}45%{transform:scale(.994)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .phone.haptic-unlock-pulse,.phone.haptic-toggle-pulse{animation:none!important}
+}
+
