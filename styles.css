@@ -1258,3 +1258,40 @@
 .sim-dark .ph-meta small{color:#9ca5bc}
 .sim-dark .ph-display{color:#f3f5fb}
 .sim-dark .ph-key,.sim-dark .ph-sec,.sim-dark .ph-clear-btn{background:#252c42;color:#f1f4fb}
+
+
+/* Upgraded Siri Local Command Engine */
+.siri-app{display:flex;flex-direction:column;gap:9px;min-height:calc(100% - 4px)}
+.siri-top{display:flex;align-items:center;gap:10px}
+.siri-orb{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#7be6ff,#6d7bff 48%,#ff5db1 88%);color:#fff;font-size:17px;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px #7b6dff55;animation:siri-glow 3.4s ease-in-out infinite}
+@keyframes siri-glow{0%,100%{transform:scale(1);filter:hue-rotate(0deg)}50%{transform:scale(1.06);filter:hue-rotate(18deg)}}
+.siri-top h2{margin:0!important;font-size:20px}
+.siri-top small{display:block;font-size:9.5px;color:#6e7588}
+.siri-clear{margin-left:auto;border:1px solid #d5dae7;border-radius:999px;background:#fff;color:#4a5060;font:inherit;font-size:9.5px;font-weight:700;padding:4px 9px;cursor:pointer}
+.siri-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}
+.siri-chips button{border:1px solid #d5dae7;border-radius:999px;background:#fff;color:#2c3242;font:inherit;font-size:9.5px;font-weight:600;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.siri-chat{flex:1;display:flex;flex-direction:column;gap:7px;min-height:220px;max-height:330px;overflow-y:auto;padding:4px 0}
+.siri-msg{max-width:86%;padding:8px 11px;border-radius:14px;font-size:11.5px;line-height:1.42;overflow-wrap:anywhere}
+.siri-msg.user{align-self:flex-end;background:#3478e5;color:#fff;border-bottom-right-radius:4px}
+.siri-msg.bot{align-self:flex-start;background:#fff;border:1px solid #e2e6ef;color:#171821;border-bottom-left-radius:4px;display:grid;gap:6px}
+.siri-act{justify-self:start;border:0;border-radius:8px;background:#edf3ff;color:#2463d1;font:inherit;font-size:10px;font-weight:700;padding:4px 8px;cursor:pointer}
+.siri-form{display:flex;gap:6px;margin-top:auto}
+.siri-form input{flex:1;min-width:0;border:1px solid #d5dae7;border-radius:999px;padding:8px 12px;font:inherit;font-size:11.5px;background:#fff;color:#171821}
+.siri-form button{width:32px;height:32px;border:0;border-radius:50%;background:linear-gradient(145deg,#5a7eff,#b85dff);color:#fff;font-size:14px;font-weight:700;cursor:pointer;flex:none}
+.sim-dark .siri-clear,.sim-dark .siri-chips button,.sim-dark .siri-msg.bot,.sim-dark .siri-form input{background:#1c2130;border-color:#313952;color:#f1f4fb}
+.sim-dark .siri-top small{color:#9ca5bc}
+.sim-dark .siri-act{background:#233357;color:#93b8ff}
+
+/* Settings JSON Backup & Restore */
+.bk-panel{margin-top:10px}
+.bk-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.bk-stats span{background:#fff;border:1px solid #e3e6ef;border-radius:10px;padding:7px 2px;text-align:center;display:grid;gap:1px}
+.bk-stats b{font-size:13px;color:#171821;font-variant-numeric:tabular-nums}
+.bk-stats small{font-size:8px;color:#788094}
+.bk-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bk-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d5dae7;border-radius:10px;background:#fff;color:#1f2433;font:inherit;font-size:10.5px;font-weight:700;padding:8px 6px;cursor:pointer;text-align:center}
+.bk-btn.primary{background:#3478e5;border-color:#3478e5;color:#fff}
+.sim-dark .bk-stats span,.sim-dark .bk-btn{background:#1c2130;border-color:#313952;color:#f1f4fb}
+.sim-dark .bk-stats b{color:#f3f5fb}
+.sim-dark .bk-stats small{color:#9ca5bc}
+.sim-dark .bk-btn.primary{background:#4c8dff;border-color:#4c8dff;color:#fff}

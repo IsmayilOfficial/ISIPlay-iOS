@@ -279,6 +279,18 @@
     },80);
   }
 
+  window.isiplayClockTimer={
+    start(seconds){
+      const s=Math.max(1,Math.min(5999,Math.round(Number(seconds)||60)));
+      tmTotal=s;
+      activeTab="timer";
+      startTimer(s);
+      if(currentApp==="clock")renderClockApp();
+    },
+    pause(){pauseTimer();if(currentApp==="clock")renderClockApp();},
+    cancel(){resetTimer();if(currentApp==="clock")renderClockApp();},
+    openTimer(){activeTab="timer";if(typeof openApp==="function")openApp("clock");else renderClockApp();}
+  };
   window.renderClockApp=renderClockApp;
   const prevOpen=window.openApp;
   if(typeof prevOpen==="function"){
