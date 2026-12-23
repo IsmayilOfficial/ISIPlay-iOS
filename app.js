@@ -628,14 +628,15 @@ function renderPhone() {
   content.querySelector(".dial-call").addEventListener("click", () => simulatorToast(number ? "Demo call to " + number : "Enter a number first"));
 }
 function renderSafari() {
+  if (window.renderSafariApp) { window.renderSafariApp(); return; }
   const content = $("appContent");
-  content.innerHTML = '<h2>Safari</h2><form class="browser-search"><input name="address" type="text" placeholder="Search or enter website name" autocomplete="url" required><button type="submit">Go</button></form><div class="browser-home"><div class="browser-favorite">🌐<span>Example</span></div><div class="browser-favorite">🔎<span>Search</span></div></div><p>Web pages open in a new browser tab. This simulator does not embed the native Safari engine.</p>';
+  content.innerHTML = '<h2>Safari</h2><form class="browser-search"><input name="address" type="text" placeholder="Search or enter website name" autocomplete="url" required><button type="submit">Go</button></form><div class="browser-home"><div class="browser-favorite">🌐<span>Example</span></div><div class="browser-favorite">🔎<span>Search</span></div></div><p>Enter a website or search term above.</p>';
   content.querySelector(".browser-search").addEventListener("submit", event => {
     event.preventDefault();
     let value = event.currentTarget.elements.address.value.trim();
     if (!value) return;
-    const url = /^https?:\/\//i.test(value) ? value : (value.includes(".") && !value.includes(" ") ? "https://" + value : "https://www.google.com/search?q=" + encodeURIComponent(value));
-    window.open(url, "_blank", "noopener,noreferrer");
+    const url = /^https?:\/\//i.test(value) ? value : (value.includes(".") && !value.includes(" ") ? "https://" + value : "https://en.m.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(value));
+    content.insertAdjacentHTML("beforeend", '<p><a href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">Open '+escapeHTML(value)+' ↗</a></p>');
   });
 }
 function renderClock() {
@@ -757,8 +758,8 @@ function renderCalendar() {
     content.innerHTML='<h2>Calendar</h2><div class="calendar-month-nav"><button type="button" data-month="-1" aria-label="Previous month">‹</button><b>'+monthLabel()+'</b><button type="button" data-month="1" aria-label="Next month">›</button></div><div class="calendar-weekdays">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(day=>'<span>'+day+'</span>').join("")+'</div><div class="calendar-grid">'+cells.join("")+'</div><div class="calendar-selected-date">'+new Date(selected+"T12:00:00").toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+'</div><div class="calendar-events">'+(dayEvents.length?dayEvents.map((event,index)=>'<div class="calendar-event"><span>'+escapeHTML(event.title)+'</span><button type="button" data-delete-event="'+events.indexOf(event)+'" aria-label="Delete event">×</button></div>').join(""):'<p class="empty-state">No events for this day.</p>')+'</div><form class="calendar-add"><input name="event" maxlength="70" placeholder="Add an event" required><button type="submit">Add</button></form>';
     content.querySelectorAll("[data-month]").forEach(button=>button.addEventListener("click",()=>{shown.setMonth(shown.getMonth()+Number(button.dataset.month));draw();}));
     content.querySelectorAll("[data-date]").forEach(button=>button.addEventListener("click",()=>{selected=button.dataset.date;draw();}));
-    content.querySelectorAll("[data-delete-event]").forEach(button=>button.addEventListener("click",()=>{events.splice(Number(button.dataset.deleteEvent),1);storage.set("calendar-events",JSON.stringify(events));draw();}));
-    content.querySelector(".calendar-add").addEventListener("submit",event=>{event.preventDefault();const title=event.currentTarget.elements.event.value.trim();if(!title)return;events.push({title,date:selected,id:Date.now()});storage.set("calendar-events",JSON.stringify(events));draw();});
+    content.querySelectorAll("[data-delete-event]").forEach(button=>button.addEventListener("click",()=>{events.splice(Number(button.dataset.deleteEvent),1);storage.set("calendar-events",JSON.stringify(events));window.isiplaySyncWidgets?.();draw();}));
+    content.querySelector(".calendar-add").addEventListener("submit",event=>{event.preventDefault();const title=event.currentTarget.elements.event.value.trim();if(!title)return;events.push({title,date:selected,id:Date.now()});storage.set("calendar-events",JSON.stringify(events));window.isiplaySyncWidgets?.();draw();});
   };
   draw();
 }

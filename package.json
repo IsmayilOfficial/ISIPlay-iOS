@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check app.js && node --check sheets.js && node --check dynamic-island.js && node --check notes-app.js && node --check clock-app.js && node --check camera-photos.js && node --check messages-app.js && node --check community.js && node --check sw.js",
-    "lint": "node --check server.js && node --check app.js && node --check sheets.js && node --check dynamic-island.js && node --check notes-app.js && node --check clock-app.js && node --check camera-photos.js && node --check messages-app.js && node --check community.js && node --check sw.js"
+    "build": "node --check server.js && node --check app.js && node --check sheets.js && node --check dynamic-island.js && node --check notes-app.js && node --check clock-app.js && node --check camera-photos.js && node --check messages-app.js && node --check weather-app.js && node --check safari-app.js && node --check community.js && node --check sw.js",
+    "lint": "node --check server.js && node --check app.js && node --check sheets.js && node --check dynamic-island.js && node --check notes-app.js && node --check clock-app.js && node --check camera-photos.js && node --check messages-app.js && node --check weather-app.js && node --check safari-app.js && node --check community.js && node --check sw.js"
   },
   "dependencies": {
     "express": "^5.3.0"
