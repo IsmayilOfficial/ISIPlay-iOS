@@ -18,7 +18,7 @@ const appData={
   voicememos:{title:"Voice Memos",html:`<h2>Voice Memos</h2><div class="memo-recorder"><div class="memo-status-row"><span class="memo-rec-dot" id="memoRecDot"></span><span id="memoStatusLabel">Ready to record</span><span class="memo-timer" id="memoTimer">00:00</span></div><canvas class="memo-waveform" id="memoWaveform" width="260" height="64" aria-label="Audio waveform"></canvas><div class="memo-controls"><button type="button" class="memo-record" id="memoRecordBtn">● Record</button><button type="button" class="memo-stop hidden" id="memoStopBtn">■ Stop &amp; Save</button></div><p class="memo-source-note" id="memoSourceNote">Uses your microphone when permitted, with a simulated fallback.</p></div><h3 class="settings-heading">All Recordings</h3><div class="memo-list" id="memoList"></div>`}
 };
 function showHome(){stopNeonGame();stopActiveVoiceMemo();window.stopActiveCamera?.();detachCalcKeys();locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
-function showLock(){stopNeonGame();stopActiveVoiceMemo();window.stopActiveCamera?.();detachCalcKeys();locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
+function showLock(){stopNeonGame();stopActiveVoiceMemo();window.stopActiveCamera?.();detachCalcKeys();locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";window.isiplayRefreshLock?.();}
 function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();stopActiveVoiceMemo();window.stopActiveCamera?.();detachCalcKeys();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();if(name==="calculator")initCalculator();if(name==="voicememos")initVoiceMemos();}
 
 /* ISIPlay original arcade driving collection */
@@ -1211,7 +1211,7 @@ renderCalendar=function(){
   panel.querySelector(".spotlight-form").addEventListener("submit",event=>{
     event.preventDefault();const query=input.value.trim();if(!query)return;
     const first=installed().find(item=>item.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())||item.id.toLocaleLowerCase()===query.toLocaleLowerCase());
-    if(first){close();openApp(first.id);}else window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank","noopener,noreferrer");
+    if(first){close();openApp(first.id);}else{close();if(window.isiplaySafariOpen)window.isiplaySafariOpen(query);else openApp("safari");}
   });
   results.addEventListener("click",event=>{
     const button=event.target.closest("[data-spotlight-app]");if(!button)return;
@@ -1863,7 +1863,7 @@ function cancelFaceID() {
       if(!navigator.geolocation)return simulatorToast("Location is not available in this browser");
       navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;frame.src=mapFrame(latitude,longitude);simulatorToast("Map centered on your shared location");},()=>simulatorToast("Location permission was not granted"),{enableHighAccuracy:false,timeout:10000});
     });
-    content.querySelector("[data-map-route]").addEventListener("click",()=>{const q=form.elements.place.value.trim();window.open("https://www.openstreetmap.org/directions?to="+encodeURIComponent(q),"_blank","noopener");});
+    content.querySelector("[data-map-route]").addEventListener("click",()=>{const q=form.elements.place.value.trim();const url="https://www.openstreetmap.org/directions?to="+encodeURIComponent(q||"Baku");let link=content.querySelector(".map-route-link");if(!link){link=document.createElement("a");link.className="map-route-link";link.target="_blank";link.rel="noopener noreferrer";content.querySelector(".maps-actions")?.after(link);}link.href=url;link.textContent="Open directions to "+(q||"destination")+" ↗";simulatorToast("Directions link ready");});
   }
 
   /* 4. Messages: contact switching, typing state, safe attachment demo and video-call mock. */

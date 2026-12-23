@@ -108,6 +108,13 @@
   }
 
   window.renderSafariApp=renderSafariApp;
+  window.isiplaySafariOpen=function(query){
+    const url=normalizeUrl(query);
+    if(!url)return;
+    activeUrl=url;
+    if(typeof openApp==="function")openApp("safari");
+    else renderSafariApp();
+  };
   const prevOpen=window.openApp;
   if(typeof prevOpen==="function"){
     window.openApp=function(name){

@@ -179,6 +179,7 @@
       const calGlyph=document.querySelector(".calendar-glyph");
       if(calGlyph)calGlyph.textContent=String(now.getDate());
     }
+    window.isiplayRefreshLock?.();
   }
 
   async function renderWeatherApp(forceLive=false){
