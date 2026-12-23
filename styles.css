@@ -567,3 +567,28 @@
 .calc-grid button.op{background:#ff9f0a;color:#fff}
 .calc-grid button:active{opacity:.75}
 .widgets .widget{cursor:pointer}
+
+/* iPad and Apple Watch device profiles and Voice Memos app */
+.phone.ipad-device{width:380px;height:520px;border-radius:28px;padding:10px}
+.phone.ipad-device:before{border-radius:26px}
+.ipad-device .screen{border-radius:22px}
+.ipad-device .dynamic-island{display:none}
+.phone.watch-device{width:230px;height:280px;border-radius:54px;padding:12px}
+.phone.watch-device:before{border-radius:50px}
+.watch-device .screen{border-radius:44px}
+.watch-device .dynamic-island{display:none}
+.watch-device .statusbar{display:none}
+.watch-device .lock-screen{padding-top:55px}
+.watch-device .lock-time{font-size:48px}
+.watch-device .home-screen{padding-top:25px}
+
+.memo-recorder{text-align:center;padding:16px;background:#f0f2f8;border-radius:14px;margin-bottom:14px}
+.memo-visualizer{font-size:38px;margin:12px 0;display:flex;align-items:center;justify-content:center;gap:12px;color:#ff3b30}
+.memo-visualizer span{font-size:18px;font-weight:600;color:#333}
+.memo-controls button{border:0;border-radius:12px;padding:10px 20px;background:#ff3b30;color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.memo-controls button.memo-stop{background:#333}
+.memo-list{display:grid;gap:8px}
+.memo-row{display:flex;align-items:center;justify-content:between;background:#fff;border-radius:10px;padding:10px;color:#333}
+.memo-row b{font-size:11px}
+.memo-row small{font-size:8px;color:#888}
+.memo-row button{border:0;background:transparent;color:#ff3b30;cursor:pointer;font-size:16px}

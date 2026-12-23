@@ -14,11 +14,12 @@ const appData={
  clock:{title:"Clock",html:`<h2>World Clock</h2><div class="settings-row">Baku <span id="liveClock">09:41</span></div><p>Alarm · Stopwatch · Timer</p>`},
  music:{title:"Music",html:`<div style="text-align:center;padding:55px 0"><div style="font-size:65px">♫</div><h2>Music</h2><p>Nothing playing</p><button class="settings-row" style="border:0;width:100%;justify-content:center">▶ Play sample</button></div>`},
   games:{title:"ISIPlay Games",html:`<div class="game-hub"><div class="game-hero"><span class="game-kicker">ISIPLAY ORIGINALS</span><h2>Neon Coast</h2><p>Explore a sun-soaked city, take jobs, race rivals and escape the heat. An original arcade driving game.</p><div class="game-stats"><span>🏙️ Open city</span><span>🚘 4 game modes</span><span>💾 Saved best scores</span></div></div><div class="game-mode-grid"><button data-game-mode="free"><b>🌴 Free Roam</b><small>Explore the city and collect cash.</small></button><button data-game-mode="taxi"><b>🚕 Taxi Rush</b><small>Pick up passengers and reach the drop-off.</small></button><button data-game-mode="race"><b>🏁 Street Race</b><small>Drive through all checkpoints before time runs out.</small></button><button data-game-mode="chase"><b>🚨 Police Chase</b><small>Stay moving and survive the pursuit.</small></button></div><div class="game-start-row"><span>Best score <b id="gameBestScore">0</b></span><button id="gameStart">Start driving →</button></div><div id="gameStage" class="game-stage hidden"><div class="game-hud"><span id="gameModeLabel">FREE ROAM</span><span id="gameScore">Cash $0</span><span id="gameTimer">00:00</span></div><canvas id="neonCityCanvas" width="720" height="520" aria-label="Top-down driving game"></canvas><div class="game-controls"><button data-drive="left">◀</button><button data-drive="up">▲</button><button data-drive="down">▼</button><button data-drive="right">▶</button><button id="gamePause">Ⅱ</button></div><p class="game-help">Keyboard: WASD or arrow keys · On mobile, use the controls. Tap pause to stop.</p><div class="game-result hidden" id="gameResult"><h3 id="gameResultTitle">Mission complete!</h3><p id="gameResultText"></p><button id="gameAgain">Drive again</button></div></div><p class="game-disclaimer">Original fictional game. Not affiliated with or a copy of Grand Theft Auto; no GTA assets, maps or music are used.</p></div>`},
-  calculator:{title:"Calculator",html:`<div class="calc-app"><div class="calc-display" id="calcDisplay">0</div><div class="calc-tabs"><button class="active" data-calc-tab="calc">Standard</button><button data-calc-tab="conv">Unit Converter</button></div><div class="calc-panel" data-calc-view="calc"><div class="calc-grid"><button data-c="AC">AC</button><button data-c="+/-">±</button><button data-c="%">%</button><button data-c="/" class="op">÷</button><button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button data-c="*" class="op">×</button><button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button data-c="-" class="op">-</button><button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button data-c="+" class="op">+</button><button data-c="0" style="grid-column:span 2">0</button><button data-c=".">.</button><button data-c="=" class="op">=</button></div></div><div class="calc-panel hidden" data-calc-view="conv"><label class="hosted-field">Conversion Type<select data-conv-type><option value="length">Length (Meters ⇄ Feet)</option><option value="weight">Weight (Kg ⇄ Lbs)</option><option value="temp">Temperature (°C ⇄ °F)</option></select></label><label class="hosted-field">Input Value<input type="number" data-conv-input value="1" step="any"></label><div class="settings-row">Result <b data-conv-result>3.28 ft</b></div></div></div>`}
+  calculator:{title:"Calculator",html:`<div class="calc-app"><div class="calc-display" id="calcDisplay">0</div><div class="calc-tabs"><button class="active" data-calc-tab="calc">Standard</button><button data-calc-tab="conv">Unit Converter</button></div><div class="calc-panel" data-calc-view="calc"><div class="calc-grid"><button data-c="AC">AC</button><button data-c="+/-">±</button><button data-c="%">%</button><button data-c="/" class="op">÷</button><button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button data-c="*" class="op">×</button><button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button data-c="-" class="op">-</button><button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button data-c="+" class="op">+</button><button data-c="0" style="grid-column:span 2">0</button><button data-c=".">.</button><button data-c="=" class="op">=</button></div></div><div class="calc-panel hidden" data-calc-view="conv"><label class="hosted-field">Conversion Type<select data-conv-type><option value="length">Length (Meters ⇄ Feet)</option><option value="weight">Weight (Kg ⇄ Lbs)</option><option value="temp">Temperature (°C ⇄ °F)</option></select></label><label class="hosted-field">Input Value<input type="number" data-conv-input value="1" step="any"></label><div class="settings-row">Result <b data-conv-result>3.28 ft</b></div></div></div>`},
+  voicememos:{title:"Voice Memos",html:`<h2>Voice Memos</h2><div class="memo-recorder"><div class="memo-visualizer">🎙 <span id="memoTimer">00:00</span></div><div class="memo-controls"><button class="memo-record" id="memoRecordBtn">● Record Memo</button><button class="memo-stop hidden" id="memoStopBtn">■ Stop & Save</button></div></div><h3 class="settings-heading">Recordings</h3><div class="memo-list" id="memoList"></div>`}
 };
 function showHome(){stopNeonGame();locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
 function showLock(){stopNeonGame();locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
-function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();if(name==="calculator")initCalculator();}
+function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();if(name==="calculator")initCalculator();if(name==="voicememos")initVoiceMemos();}
 
 /* ISIPlay original arcade driving collection */
 let neonGame=null;
@@ -115,11 +116,32 @@ function initCalculator(){
 document.querySelector(".weather-widget")?.addEventListener("click",()=>openApp("weather"));
 document.querySelector(".calendar-widget")?.addEventListener("click",()=>openApp("calendar"));
 
+function initVoiceMemos(){
+ const root=$("appContent");if(!root)return;
+ let recording=false,seconds=0,timer=null;
+ const recBtn=root.querySelector("#memoRecordBtn"),stopBtn=root.querySelector("#memoStopBtn"),timerEl=root.querySelector("#memoTimer"),listEl=root.querySelector("#memoList");
+ const getMemos=()=>readSavedList("voice-memos");
+ const renderMemos=()=>{
+  const memos=getMemos();
+  listEl.innerHTML=memos.length?memos.map((m,i)=>'<div class="memo-row"><div><b>'+esc(m.title)+'</b><small>'+m.duration+'s · '+new Date(m.time).toLocaleDateString()+'</small></div><button data-del-memo="'+i+'">×</button></div>').join(""):'<p class="empty-state">No voice memos recorded yet.</p>';
+  listEl.querySelectorAll("[data-del-memo]").forEach(b=>b.onclick=()=>{const memos=getMemos();memos.splice(Number(b.dataset.delMemo),1);storage.set("voice-memos",JSON.stringify(memos));renderMemos();});
+ };
+ recBtn.onclick=()=>{
+  recording=true;seconds=0;recBtn.classList.add("hidden");stopBtn.classList.remove("hidden");
+  timer=setInterval(()=>{seconds++;timerEl.textContent="00:"+String(seconds).padStart(2,"0");},1000);
+ };
+ stopBtn.onclick=()=>{
+  clearInterval(timer);recording=false;stopBtn.classList.add("hidden");recBtn.classList.remove("hidden");timerEl.textContent="00:00";
+  const memos=getMemos();memos.unshift({title:"Recording "+(memos.length+1),duration:seconds||1,time:Date.now()});storage.set("voice-memos",JSON.stringify(memos));renderMemos();simulatorToast("Voice memo saved");
+ };
+ renderMemos();
+}
+
 function toggleCC(){if(locked)return;cc.classList.toggle("hidden");$("screenState").textContent=cc.classList.contains("hidden")?(currentApp||"Home"):"Control Center";}
 $("unlockBtn").addEventListener("click",simulateFaceIDUnlock);$("homeIndicator").addEventListener("click",()=>currentApp?showHome():showLock());$("appBack").addEventListener("click",showHome);$("appClose").addEventListener("click",showHome);$("ccDone").addEventListener("click",()=>{cc.classList.add("hidden");$("screenState").textContent="Home";});
 $("appGrid").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});$("homeScreen").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});
 $("cameraShortcut").addEventListener("click",()=>{showHome();openApp("camera");});$("flashlightBtn").addEventListener("click",e=>e.currentTarget.style.background="#f6d76c");
-$("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("deviceCaption").textContent=e.target.selectedOptions[0].textContent;$("phone").classList.toggle("se-device",v==="iphone-se");$("simStatus").textContent="Device changed to "+e.target.selectedOptions[0].textContent;});
+$("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("deviceCaption").textContent=e.target.selectedOptions[0].textContent;$("phone").classList.toggle("se-device",v==="iphone-se");$("phone").classList.toggle("ipad-device",v==="ipad");$("phone").classList.toggle("watch-device",v==="apple-watch");storage.set("device",v);$("simStatus").textContent="Device changed to "+e.target.selectedOptions[0].textContent;});
 $("versionSelect").addEventListener("change",e=>{$("versionCaption").textContent=e.target.value;$("simStatus").textContent="Interface profile: "+e.target.value;});
 $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textContent="Simulator restarted";});
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
@@ -189,6 +211,8 @@ if (savedVersion && [...$("versionSelect").options].some(o => o.value === savedV
 $("deviceCaption").textContent = $("deviceSelect").selectedOptions[0].textContent;
 $("versionCaption").textContent = $("versionSelect").value;
 $("phone").classList.toggle("se-device", $("deviceSelect").value === "iphone-se");
+$("phone").classList.toggle("ipad-device", $("deviceSelect").value === "ipad");
+$("phone").classList.toggle("watch-device", $("deviceSelect").value === "apple-watch");
 const originalOpenApp = openApp;
 openApp = function(name) {
   originalOpenApp(name);
