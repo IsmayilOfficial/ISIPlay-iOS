@@ -14,12 +14,12 @@ const appData={
  clock:{title:"Clock",html:`<h2>World Clock</h2><div class="settings-row">Baku <span id="liveClock">09:41</span></div><p>Alarm · Stopwatch · Timer</p>`},
  music:{title:"Music",html:`<div style="text-align:center;padding:55px 0"><div style="font-size:65px">♫</div><h2>Music</h2><p>Nothing playing</p><button class="settings-row" style="border:0;width:100%;justify-content:center">▶ Play sample</button></div>`},
   games:{title:"ISIPlay Games",html:`<div class="game-hub"><div class="game-hero"><span class="game-kicker">ISIPLAY ORIGINALS</span><h2>Neon Coast</h2><p>Explore a sun-soaked city, take jobs, race rivals and escape the heat. An original arcade driving game.</p><div class="game-stats"><span>🏙️ Open city</span><span>🚘 4 game modes</span><span>💾 Saved best scores</span></div></div><div class="game-mode-grid"><button data-game-mode="free"><b>🌴 Free Roam</b><small>Explore the city and collect cash.</small></button><button data-game-mode="taxi"><b>🚕 Taxi Rush</b><small>Pick up passengers and reach the drop-off.</small></button><button data-game-mode="race"><b>🏁 Street Race</b><small>Drive through all checkpoints before time runs out.</small></button><button data-game-mode="chase"><b>🚨 Police Chase</b><small>Stay moving and survive the pursuit.</small></button></div><div class="game-start-row"><span>Best score <b id="gameBestScore">0</b></span><button id="gameStart">Start driving →</button></div><div id="gameStage" class="game-stage hidden"><div class="game-hud"><span id="gameModeLabel">FREE ROAM</span><span id="gameScore">Cash $0</span><span id="gameTimer">00:00</span></div><canvas id="neonCityCanvas" width="720" height="520" aria-label="Top-down driving game"></canvas><div class="game-controls"><button data-drive="left">◀</button><button data-drive="up">▲</button><button data-drive="down">▼</button><button data-drive="right">▶</button><button id="gamePause">Ⅱ</button></div><p class="game-help">Keyboard: WASD or arrow keys · On mobile, use the controls. Tap pause to stop.</p><div class="game-result hidden" id="gameResult"><h3 id="gameResultTitle">Mission complete!</h3><p id="gameResultText"></p><button id="gameAgain">Drive again</button></div></div><p class="game-disclaimer">Original fictional game. Not affiliated with or a copy of Grand Theft Auto; no GTA assets, maps or music are used.</p></div>`},
-  calculator:{title:"Calculator",html:`<div class="calc-app"><div class="calc-display" id="calcDisplay">0</div><div class="calc-tabs"><button class="active" data-calc-tab="calc">Standard</button><button data-calc-tab="conv">Unit Converter</button></div><div class="calc-panel" data-calc-view="calc"><div class="calc-grid"><button data-c="AC">AC</button><button data-c="+/-">±</button><button data-c="%">%</button><button data-c="/" class="op">÷</button><button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button data-c="*" class="op">×</button><button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button data-c="-" class="op">-</button><button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button data-c="+" class="op">+</button><button data-c="0" style="grid-column:span 2">0</button><button data-c=".">.</button><button data-c="=" class="op">=</button></div></div><div class="calc-panel hidden" data-calc-view="conv"><label class="hosted-field">Conversion Type<select data-conv-type><option value="length">Length (Meters ⇄ Feet)</option><option value="weight">Weight (Kg ⇄ Lbs)</option><option value="temp">Temperature (°C ⇄ °F)</option></select></label><label class="hosted-field">Input Value<input type="number" data-conv-input value="1" step="any"></label><div class="settings-row">Result <b data-conv-result>3.28 ft</b></div></div></div>`},
-  voicememos:{title:"Voice Memos",html:`<h2>Voice Memos</h2><div class="memo-recorder"><div class="memo-visualizer">🎙 <span id="memoTimer">00:00</span></div><div class="memo-controls"><button class="memo-record" id="memoRecordBtn">● Record Memo</button><button class="memo-stop hidden" id="memoStopBtn">■ Stop & Save</button></div></div><h3 class="settings-heading">Recordings</h3><div class="memo-list" id="memoList"></div>`}
+  calculator:{title:"Calculator",html:`<div class="calc-app"><div class="calc-display-wrap"><div class="calc-expr" id="calcExpr"></div><div class="calc-display" id="calcDisplay">0</div></div><div class="calc-tabs"><button type="button" class="active" data-calc-tab="calc">Standard</button><button type="button" data-calc-tab="conv">Converter</button><button type="button" data-calc-tab="history">History</button></div><div class="calc-panel" data-calc-view="calc"><div class="calc-grid"><button type="button" data-c="AC" class="fn">AC</button><button type="button" data-c="BS" class="fn" aria-label="Backspace">⌫</button><button type="button" data-c="%" class="fn">%</button><button type="button" data-c="/" class="op">÷</button><button type="button" data-c="7">7</button><button type="button" data-c="8">8</button><button type="button" data-c="9">9</button><button type="button" data-c="*" class="op">×</button><button type="button" data-c="4">4</button><button type="button" data-c="5">5</button><button type="button" data-c="6">6</button><button type="button" data-c="-" class="op">−</button><button type="button" data-c="1">1</button><button type="button" data-c="2">2</button><button type="button" data-c="3">3</button><button type="button" data-c="+" class="op">+</button><button type="button" data-c="+/-" class="fn">±</button><button type="button" data-c="0">0</button><button type="button" data-c=".">.</button><button type="button" data-c="=" class="op">=</button></div><p class="calc-kb-hint">Keyboard shortcuts supported</p></div><div class="calc-panel hidden" data-calc-view="conv"><div class="conv-card"><label class="conv-label">Category<select data-conv-cat><option value="length">Length</option><option value="weight">Weight</option><option value="temp">Temperature</option><option value="speed">Speed</option><option value="data">Data Size</option></select></label><div class="conv-row"><input type="number" data-conv-input value="1" step="any" aria-label="Value to convert"><select data-conv-from aria-label="From unit"></select></div><button type="button" class="conv-swap" data-conv-swap aria-label="Swap units">⇄ Swap units</button><div class="conv-row conv-result-row"><div class="conv-result-value" data-conv-result>3.2808</div><select data-conv-to aria-label="To unit"></select></div><button type="button" class="conv-copy" data-conv-copy>Copy result</button></div></div><div class="calc-panel hidden" data-calc-view="history"><div class="calc-history-head"><span>Recent calculations</span><button type="button" data-calc-clear-history>Clear</button></div><div class="calc-history-list" id="calcHistoryList"></div></div></div>`},
+  voicememos:{title:"Voice Memos",html:`<h2>Voice Memos</h2><div class="memo-recorder"><div class="memo-status-row"><span class="memo-rec-dot" id="memoRecDot"></span><span id="memoStatusLabel">Ready to record</span><span class="memo-timer" id="memoTimer">00:00</span></div><canvas class="memo-waveform" id="memoWaveform" width="260" height="64" aria-label="Audio waveform"></canvas><div class="memo-controls"><button type="button" class="memo-record" id="memoRecordBtn">● Record</button><button type="button" class="memo-stop hidden" id="memoStopBtn">■ Stop &amp; Save</button></div><p class="memo-source-note" id="memoSourceNote">Uses your microphone when permitted, with a simulated fallback.</p></div><h3 class="settings-heading">All Recordings</h3><div class="memo-list" id="memoList"></div>`}
 };
-function showHome(){stopNeonGame();locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
-function showLock(){stopNeonGame();locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
-function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();if(name==="calculator")initCalculator();if(name==="voicememos")initVoiceMemos();}
+function showHome(){stopNeonGame();stopActiveVoiceMemo();detachCalcKeys();locked=false;lock.classList.add("hidden");home.classList.remove("hidden");app.classList.add("hidden");cc.classList.add("hidden");$("notificationCenter")?.classList.add("hidden");currentApp=null;$("screenState").textContent="Home";}
+function showLock(){stopNeonGame();stopActiveVoiceMemo();detachCalcKeys();locked=true;lock.classList.remove("hidden");home.classList.add("hidden");app.classList.add("hidden");cc.classList.add("hidden");currentApp=null;$("screenState").textContent="Locked";}
+function openApp(name){const data=appData[name];if(!data)return;stopNeonGame();stopActiveVoiceMemo();detachCalcKeys();showHome();home.classList.add("hidden");app.classList.remove("hidden");$("appTitle").textContent=data.title;$("appContent").innerHTML=data.html;currentApp=name;$("screenState").textContent=data.title;if(name==="games")initNeonGames();if(name==="calculator")initCalculator();if(name==="voicememos")initVoiceMemos();}
 
 /* ISIPlay original arcade driving collection */
 let neonGame=null;
@@ -85,63 +85,351 @@ function startNeonGame(mode){
  draw();g.raf=requestAnimationFrame(frame);
 }
 
+let calcKeyHandler=null;
+function detachCalcKeys(){if(calcKeyHandler){window.removeEventListener("keydown",calcKeyHandler);calcKeyHandler=null;}}
+function safeCompute(a,op,b){
+ if(!Number.isFinite(a)||!Number.isFinite(b))return NaN;
+ if(op==="+")return a+b;
+ if(op==="-")return a-b;
+ if(op==="*")return a*b;
+ if(op==="/")return b===0?NaN:a/b;
+ return b;
+}
+function formatCalcNumber(value){
+ if(!Number.isFinite(value))return "Error";
+ const rounded=Number(value.toPrecision(12));
+ if(Math.abs(rounded)>=1e12||(Math.abs(rounded)>0&&Math.abs(rounded)<1e-8))return rounded.toExponential(4);
+ return String(rounded);
+}
 function initCalculator(){
+ detachCalcKeys();
  const root=$("appContent");if(!root)return;
+ const display=root.querySelector("#calcDisplay"),exprEl=root.querySelector("#calcExpr"),historyList=root.querySelector("#calcHistoryList");
+ let current="0",prev=null,op=null,resetNext=false,lastExpr="",activeTab="calc";
+ const opLabel=s=>({"+":"+","-":"−","*":"×","/":"÷"})[s]||s;
+ const readHistory=()=>readSavedList("calc-history");
+ const saveHistory=items=>storage.set("calc-history",JSON.stringify(items.slice(0,25)));
+ const renderHistory=()=>{
+  const items=readHistory();
+  historyList.innerHTML=items.length?items.map((item,i)=>'<button type="button" class="calc-history-row" data-use-history="'+i+'"><span>'+escapeHTML(item.expr)+'</span><b>'+escapeHTML(item.result)+'</b></button>').join(""):'<p class="empty-state">No calculations yet.</p>';
+  historyList.querySelectorAll("[data-use-history]").forEach(btn=>btn.onclick=()=>{
+   const item=readHistory()[Number(btn.dataset.useHistory)];if(!item)return;
+   current=String(item.result);prev=null;op=null;resetNext=true;lastExpr="";updateScreen();
+   root.querySelector('[data-calc-tab="calc"]')?.click();
+  });
+ };
+ root.querySelector("[data-calc-clear-history]")?.addEventListener("click",()=>{saveHistory([]);renderHistory();simulatorToast("History cleared");});
  root.querySelectorAll("[data-calc-tab]").forEach(b=>b.onclick=()=>{
+  activeTab=b.dataset.calcTab;
   root.querySelectorAll("[data-calc-tab]").forEach(x=>x.classList.toggle("active",x===b));
-  root.querySelectorAll("[data-calc-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.calcView!==b.dataset.calcTab));
+  root.querySelectorAll("[data-calc-view]").forEach(v=>v.classList.toggle("hidden",v.dataset.calcView!==activeTab));
+  if(activeTab==="history")renderHistory();
  });
- let current="0",prev="",op=null,resetNext=false;
- const display=root.querySelector("#calcDisplay");
- root.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>{
-  const val=b.dataset.c;
-  if(val==="AC"){current="0";prev="";op=null;resetNext=false;}
-  else if(val==="+/-"){current=String(Number(current)*-1);}
-  else if(val==="%"){current=String(Number(current)/100);}
-  else if("+-*/".includes(val)){prev=current;op=val;resetNext=true;}
-  else if(val==="="){if(op&&prev){try{current=String(eval(prev+op+current));}catch{current="Error";}op=null;prev="";resetNext=true;}}
-  else{if(current==="0"||resetNext){current=val;resetNext=false;}else{if(current.length<12)current+=val;}}
+ function updateScreen(){
   display.textContent=current;
- }});
- const convType=root.querySelector("[data-conv-type]"),convInput=root.querySelector("[data-conv-input]"),convResult=root.querySelector("[data-conv-result]");
- function computeConv(){
-  const v=Number(convInput.value)||0,type=convType.value;
-  if(type==="length")convResult.textContent=(v*3.28084).toFixed(2)+" ft";
-  else if(type==="weight")convResult.textContent=(v*2.20462).toFixed(2)+" lbs";
-  else convResult.textContent=((v*9/5)+32).toFixed(1)+" °F";
+  exprEl.textContent=op&&prev!==null?(formatCalcNumber(prev)+" "+opLabel(op)):lastExpr;
  }
- if(convType&&convInput){convType.onchange=computeConv;convInput.oninput=computeConv;}
+ function press(val){
+  if(val==="AC"){current="0";prev=null;op=null;resetNext=false;lastExpr="";}
+  else if(val==="BS"){
+   if(current==="Error"||resetNext){current="0";resetNext=false;}
+   else{current=current.length>1?current.slice(0,-1):"0";if(current==="-")current="0";}
+  }
+  else if(val==="+/-"){if(current!=="0"&&current!=="Error")current=formatCalcNumber(Number(current)*-1);}
+  else if(val==="%"){if(current!=="Error")current=formatCalcNumber(Number(current)/100);}
+  else if(["+","-","*","/"].includes(val)){
+   const num=Number(current);
+   if(current==="Error"||!Number.isFinite(num)){current="0";prev=null;op=null;}
+   else if(prev!==null&&op&&!resetNext){
+    const res=safeCompute(prev,op,num);
+    if(!Number.isFinite(res)){current="Error";prev=null;op=null;lastExpr="Cannot divide by 0";resetNext=true;updateScreen();return;}
+    prev=res;current=formatCalcNumber(res);op=val;lastExpr="";
+   }else{prev=num;op=val;lastExpr="";}
+   resetNext=true;
+  }
+  else if(val==="="){
+   if(prev!==null&&op){
+    const rhs=Number(current),exprText=formatCalcNumber(prev)+" "+opLabel(op)+" "+formatCalcNumber(rhs)+" =";
+    const res=safeCompute(prev,op,rhs);
+    if(!Number.isFinite(res)){current="Error";lastExpr=op==="/"&&rhs===0?"Cannot divide by 0":"Invalid operation";}
+    else{
+     current=formatCalcNumber(res);lastExpr=exprText;
+     const h=readHistory();h.unshift({expr:exprText,result:current,time:Date.now()});saveHistory(h);
+    }
+    prev=null;op=null;resetNext=true;
+   }
+  }
+  else if(val==="."){
+   if(resetNext||current==="Error"){current="0.";resetNext=false;lastExpr="";}
+   else if(!current.includes("."))current+=".";
+  }
+  else if(/^\d$/.test(val)){
+   if(current==="0"||current==="Error"||resetNext){current=val;resetNext=false;if(!op)lastExpr="";}
+   else if(current.length<14)current+=val;
+  }
+  updateScreen();
+ }
+ root.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>press(b.dataset.c);});
+ calcKeyHandler=e=>{
+  if(currentApp!=="calculator"||activeTab!=="calc")return;
+  const tag=e.target?.tagName;if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+  if(/^\d$/.test(e.key)||["+","-","*","/",".","%"].includes(e.key)){e.preventDefault();press(e.key);}
+  else if(e.key==="Enter"||e.key==="="){e.preventDefault();press("=");}
+  else if(e.key==="Backspace"){e.preventDefault();press("BS");}
+  else if(e.key==="Escape"){e.preventDefault();press("AC");}
+ };
+ window.addEventListener("keydown",calcKeyHandler);
+ updateScreen();
+ renderHistory();
+
+ const unitDefs={
+  length:{m:["Meters (m)",1],km:["Kilometers (km)",1000],cm:["Centimeters (cm)",0.01],in:["Inches (in)",0.0254],ft:["Feet (ft)",0.3048],mi:["Miles (mi)",1609.344]},
+  weight:{kg:["Kilograms (kg)",1],g:["Grams (g)",0.001],lb:["Pounds (lb)",0.45359237],oz:["Ounces (oz)",0.02834952]},
+  temp:{C:["Celsius (°C)",1],F:["Fahrenheit (°F)",1],K:["Kelvin (K)",1]},
+  speed:{kmh:["km/h",1/3.6],mph:["mph",0.44704],ms:["m/s",1]},
+  data:{B:["Bytes (B)",1],KB:["KB",1024],MB:["MB",1048576],GB:["GB",1073741824]}
+ };
+ const catEl=root.querySelector("[data-conv-cat]"),fromEl=root.querySelector("[data-conv-from]"),toEl=root.querySelector("[data-conv-to]"),inputEl=root.querySelector("[data-conv-input]"),resultEl=root.querySelector("[data-conv-result]"),swapBtn=root.querySelector("[data-conv-swap]"),copyBtn=root.querySelector("[data-conv-copy]");
+ function fillUnits(){
+  const entries=Object.entries(unitDefs[catEl.value]||unitDefs.length);
+  fromEl.innerHTML=entries.map(([k,[label]])=>'<option value="'+k+'">'+escapeHTML(label)+'</option>').join("");
+  toEl.innerHTML=entries.map(([k,[label]])=>'<option value="'+k+'">'+escapeHTML(label)+'</option>').join("");
+  if(entries[1])toEl.value=entries[1][0];
+  computeConv();
+ }
+ function computeConv(){
+  const v=Number(inputEl.value),cat=catEl.value,from=fromEl.value,to=toEl.value;
+  if(!Number.isFinite(v)){resultEl.textContent="—";return;}
+  let out=v;
+  if(cat==="temp"){
+   const c=from==="C"?v:from==="F"?(v-32)*5/9:v-273.15;
+   out=to==="C"?c:to==="F"?c*9/5+32:c+273.15;
+  }else{
+   const base=unitDefs[cat];
+   out=v*base[from][1]/base[to][1];
+  }
+  resultEl.textContent=formatCalcNumber(out)+" "+to;
+ }
+ catEl.onchange=fillUnits;fromEl.onchange=computeConv;toEl.onchange=computeConv;inputEl.oninput=computeConv;
+ swapBtn.onclick=()=>{const tmp=fromEl.value;fromEl.value=toEl.value;toEl.value=tmp;computeConv();};
+ copyBtn.onclick=()=>{const text=resultEl.textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>simulatorToast("Copied "+text)).catch(()=>simulatorToast(text));else simulatorToast(text);};
+ fillUnits();
 }
 
 document.querySelector(".weather-widget")?.addEventListener("click",()=>openApp("weather"));
 document.querySelector(".calendar-widget")?.addEventListener("click",()=>openApp("calendar"));
 
+let activeMemoSession=null;
+let activeMemoAudio=null;
+function formatMemoTime(sec){const s=Math.max(0,Math.floor(sec||0));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function stopActiveVoiceMemo(){
+ if(activeMemoAudio){try{activeMemoAudio.pause();}catch{}activeMemoAudio=null;}
+ if(!activeMemoSession)return;
+ const s=activeMemoSession;activeMemoSession=null;
+ s.cancelled=true;
+ clearInterval(s.timer);
+ cancelAnimationFrame(s.raf);
+ try{if(s.recorder&&s.recorder.state!=="inactive")s.recorder.stop();}catch{}
+ try{s.stream?.getTracks().forEach(t=>t.stop());}catch{}
+ try{s.audioCtx?.close();}catch{}
+ window.isiplayIsland?.clear("recording");
+}
+const memoDB=(()=>{
+ let dbPromise=null;
+ function open(){
+  if(dbPromise)return dbPromise;
+  if(typeof indexedDB==="undefined")return Promise.resolve(null);
+  dbPromise=new Promise(resolve=>{
+   try{
+    const req=indexedDB.open("isiplay-voice-memos",1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("clips"))db.createObjectStore("clips",{keyPath:"id"});};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>resolve(null);
+   }catch{resolve(null);}
+  });
+  return dbPromise;
+ }
+ return {
+  async put(id,blob){const db=await open();if(!db)return false;return new Promise(r=>{const tx=db.transaction("clips","readwrite");tx.objectStore("clips").put({id,blob});tx.oncomplete=()=>r(true);tx.onerror=()=>r(false);});},
+  async get(id){const db=await open();if(!db)return null;return new Promise(r=>{const tx=db.transaction("clips","readonly");const req=tx.objectStore("clips").get(id);req.onsuccess=()=>r(req.result?.blob||null);req.onerror=()=>r(null);});},
+  async del(id){const db=await open();if(!db)return;return new Promise(r=>{const tx=db.transaction("clips","readwrite");tx.objectStore("clips").delete(id);tx.oncomplete=()=>r();tx.onerror=()=>r();});}
+ };
+})();
 function initVoiceMemos(){
+ stopActiveVoiceMemo();
  const root=$("appContent");if(!root)return;
- let recording=false,seconds=0,timer=null;
- const recBtn=root.querySelector("#memoRecordBtn"),stopBtn=root.querySelector("#memoStopBtn"),timerEl=root.querySelector("#memoTimer"),listEl=root.querySelector("#memoList");
+ const recBtn=root.querySelector("#memoRecordBtn"),stopBtn=root.querySelector("#memoStopBtn"),timerEl=root.querySelector("#memoTimer"),statusEl=root.querySelector("#memoStatusLabel"),dotEl=root.querySelector("#memoRecDot"),canvas=root.querySelector("#memoWaveform"),listEl=root.querySelector("#memoList"),noteEl=root.querySelector("#memoSourceNote");
+ const ctx=canvas.getContext("2d");
+ let playingId=null,playingUrl=null,editingId=null;
  const getMemos=()=>readSavedList("voice-memos");
+ const saveMemos=memos=>storage.set("voice-memos",JSON.stringify(memos));
+ function drawIdleWave(){
+  const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="rgba(255,59,48,0.28)";
+  for(let i=0;i<36;i++){const h=4+Math.abs(Math.sin(i*0.55))*8;ctx.fillRect(i*7+4,(H-h)/2,4,h);}
+ }
+ function drawLiveWave(analyser,dataArr,elapsed){
+  const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#ff3b30";
+  const bars=36;
+  for(let i=0;i<bars;i++){
+   let amp=0.18;
+   if(analyser&&dataArr){const idx=Math.floor((i/bars)*dataArr.length);amp=Math.max(0.08,dataArr[idx]/255);}
+   else{amp=0.16+0.68*Math.abs(Math.sin(elapsed*6.2+i*0.55)*Math.cos(elapsed*2.3+i*0.21));}
+   const h=Math.max(4,amp*(H-8));
+   ctx.fillRect(i*7+4,(H-h)/2,4,h);
+  }
+ }
+ drawIdleWave();
+ function stopPlayback(){
+  if(activeMemoAudio){try{activeMemoAudio.pause();}catch{}activeMemoAudio=null;}
+  if(playingUrl){try{URL.revokeObjectURL(playingUrl);}catch{}playingUrl=null;}
+  playingId=null;
+ }
  const renderMemos=()=>{
   const memos=getMemos();
-  listEl.innerHTML=memos.length?memos.map((m,i)=>'<div class="memo-row"><div><b>'+esc(m.title)+'</b><small>'+m.duration+'s · '+new Date(m.time).toLocaleDateString()+'</small></div><button data-del-memo="'+i+'">×</button></div>').join(""):'<p class="empty-state">No voice memos recorded yet.</p>';
-  listEl.querySelectorAll("[data-del-memo]").forEach(b=>b.onclick=()=>{const memos=getMemos();memos.splice(Number(b.dataset.delMemo),1);storage.set("voice-memos",JSON.stringify(memos));renderMemos();});
+  if(!memos.length){listEl.innerHTML='<p class="empty-state">No voice memos yet. Tap Record to capture your first memo.</p>';return;}
+  listEl.innerHTML=memos.map((m,i)=>{
+   const id=m.id||("legacy-"+i),isPlaying=playingId===id,isEditing=editingId===id;
+   const titleHTML=isEditing?'<form class="memo-rename-form" data-rename-form="'+escapeHTML(id)+'"><input name="title" maxlength="40" value="'+escapeHTML(m.title)+'" required><button type="submit">Save</button></form>':'<b>'+escapeHTML(m.title)+'</b>';
+   return '<div class="memo-row" data-memo-id="'+escapeHTML(id)+'"><button type="button" class="memo-play-btn '+(isPlaying?"playing":"")+'" data-play-memo="'+escapeHTML(id)+'" aria-label="'+(isPlaying?"Pause":"Play")+' '+escapeHTML(m.title)+'">'+(m.hasAudio?(isPlaying?"Ⅱ":"▶"):"♪")+'</button><div class="memo-meta">'+titleHTML+'<small>'+formatMemoTime(m.duration)+' · '+new Date(m.time).toLocaleDateString()+(m.hasAudio?' · Audio':' · Simulated')+'</small>'+(isPlaying?'<div class="memo-progress"><i style="width:0%" data-memo-prog="'+escapeHTML(id)+'"></i></div>':'')+'</div><div class="memo-row-actions"><button type="button" data-edit-memo="'+escapeHTML(id)+'" aria-label="Rename memo">✎</button><button type="button" class="memo-del" data-del-memo="'+escapeHTML(id)+'" aria-label="Delete memo">×</button></div></div>';
+  }).join("");
+  listEl.querySelectorAll("[data-play-memo]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.playMemo,memos=getMemos(),memo=memos.find((m,i)=>(m.id||("legacy-"+i))===id);
+   if(!memo)return;
+   if(playingId===id){stopPlayback();renderMemos();return;}
+   stopPlayback();
+   if(!memo.hasAudio){simulatorToast("Simulated memo (no microphone audio captured)");return;}
+   const blob=await memoDB.get(id);
+   if(!blob){simulatorToast("Audio clip unavailable in this browser");return;}
+   playingUrl=URL.createObjectURL(blob);
+   const audio=new Audio(playingUrl);activeMemoAudio=audio;playingId=id;renderMemos();
+   audio.ontimeupdate=()=>{const bar=listEl.querySelector('[data-memo-prog="'+CSS.escape(id)+'"]');if(bar&&audio.duration)bar.style.width=Math.min(100,(audio.currentTime/audio.duration)*100)+"%";};
+   audio.onended=()=>{stopPlayback();if(currentApp==="voicememos")renderMemos();};
+   audio.play().catch(()=>{stopPlayback();renderMemos();simulatorToast("Could not play audio clip");});
+  });
+  listEl.querySelectorAll("[data-edit-memo]").forEach(btn=>btn.onclick=()=>{
+   editingId=editingId===btn.dataset.editMemo?null:btn.dataset.editMemo;renderMemos();
+   const input=listEl.querySelector(".memo-rename-form input");if(input){input.focus();input.select();}
+  });
+  listEl.querySelectorAll("[data-rename-form]").forEach(form=>form.onsubmit=e=>{
+   e.preventDefault();const id=form.dataset.renameForm,name=form.elements.title.value.trim();if(!name)return;
+   const memos=getMemos(),idx=memos.findIndex((m,i)=>(m.id||("legacy-"+i))===id);
+   if(idx>=0){memos[idx].title=name;saveMemos(memos);}editingId=null;renderMemos();simulatorToast("Renamed");
+  });
+  listEl.querySelectorAll("[data-del-memo]").forEach(btn=>btn.onclick=async()=>{
+   const id=btn.dataset.delMemo;if(playingId===id)stopPlayback();
+   const memos=getMemos(),next=memos.filter((m,i)=>(m.id||("legacy-"+i))!==id);
+   saveMemos(next);await memoDB.del(id);renderMemos();simulatorToast("Memo deleted");
+  });
  };
- recBtn.onclick=()=>{
-  recording=true;seconds=0;recBtn.classList.add("hidden");stopBtn.classList.remove("hidden");
-  timer=setInterval(()=>{seconds++;timerEl.textContent="00:"+String(seconds).padStart(2,"0");},1000);
+ recBtn.onclick=async()=>{
+  if(activeMemoSession)return;
+  stopPlayback();
+  const s={cancelled:false,stream:null,audioCtx:null,analyser:null,recorder:null,chunks:[],timer:null,raf:0,startedAt:Date.now(),hasAudio:false};
+  activeMemoSession=s;
+  recBtn.disabled=true;statusEl.textContent="Starting…";
+  try{
+   if(navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder!=="undefined"){
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(s.cancelled){stream.getTracks().forEach(t=>t.stop());return;}
+    s.stream=stream;s.hasAudio=true;
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(AudioCtx){
+     s.audioCtx=new AudioCtx();
+     const src=s.audioCtx.createMediaStreamSource(stream);
+     s.analyser=s.audioCtx.createAnalyser();s.analyser.fftSize=128;src.connect(s.analyser);
+    }
+    const recorder=new MediaRecorder(stream);s.recorder=recorder;
+    recorder.ondataavailable=ev=>{if(ev.data&&ev.data.size>0)s.chunks.push(ev.data);};
+    recorder.start();
+    noteEl.textContent="Recording live microphone audio · Saved in browser storage.";
+   }else{
+    noteEl.textContent="Microphone unavailable · Using simulated waveform recording.";
+   }
+  }catch{
+   s.hasAudio=false;
+   noteEl.textContent="Microphone permission declined · Recording simulated memo.";
+  }
+  if(s.cancelled)return;
+  recBtn.disabled=false;recBtn.classList.add("hidden");stopBtn.classList.remove("hidden");
+  dotEl.classList.add("active");
+  statusEl.textContent=s.hasAudio?"Recording audio…":"Recording (simulated)…";
+  s.startedAt=Date.now();
+  const pushRecordingIsland=elapsedSec=>{
+   window.isiplayIsland?.set("recording",{
+    title:"Voice Memos",
+    subtitle:s.hasAudio?"Recording audio":"Simulated recording",
+    compactText:formatMemoTime(elapsedSec),
+    app:"voicememos",
+    actions:[{id:"stop",label:"Stop",danger:true}],
+    onAction:act=>{if(act==="stop"){if(stopBtn.isConnected)stopBtn.click();else stopActiveVoiceMemo();}}
+   });
+  };
+  pushRecordingIsland(0);
+  const dataArr=s.analyser?new Uint8Array(s.analyser.frequencyBinCount):null;
+  s.timer=setInterval(()=>{const elapsed=(Date.now()-s.startedAt)/1000;if(timerEl.isConnected)timerEl.textContent=formatMemoTime(elapsed);pushRecordingIsland(elapsed);},250);
+  const loop=()=>{
+   if(!activeMemoSession||activeMemoSession!==s||currentApp!=="voicememos")return;
+   if(s.analyser&&dataArr)s.analyser.getByteFrequencyData(dataArr);
+   drawLiveWave(s.analyser,dataArr,(Date.now()-s.startedAt)/1000);
+   s.raf=requestAnimationFrame(loop);
+  };
+  s.raf=requestAnimationFrame(loop);
  };
- stopBtn.onclick=()=>{
-  clearInterval(timer);recording=false;stopBtn.classList.add("hidden");recBtn.classList.remove("hidden");timerEl.textContent="00:00";
-  const memos=getMemos();memos.unshift({title:"Recording "+(memos.length+1),duration:seconds||1,time:Date.now()});storage.set("voice-memos",JSON.stringify(memos));renderMemos();simulatorToast("Voice memo saved");
+ stopBtn.onclick=async()=>{
+  const s=activeMemoSession;if(!s)return;
+  const duration=Math.max(1,Math.round((Date.now()-s.startedAt)/1000));
+  const id="memo-"+Date.now().toString(36);
+  const saveRecord=async hasBlob=>{
+   const memos=getMemos();
+   memos.unshift({id,title:"Recording "+(memos.length+1),duration,time:Date.now(),hasAudio:hasBlob});
+   saveMemos(memos);
+   if(currentApp==="voicememos"){
+    stopBtn.classList.add("hidden");recBtn.classList.remove("hidden");
+    dotEl.classList.remove("active");statusEl.textContent="Ready to record";timerEl.textContent="00:00";
+    drawIdleWave();renderMemos();
+   }
+   simulatorToast(hasBlob?"Audio memo saved":"Simulated memo saved");
+  };
+  clearInterval(s.timer);cancelAnimationFrame(s.raf);
+  window.isiplayIsland?.clear("recording");
+  if(s.recorder&&s.recorder.state!=="inactive"){
+   s.recorder.onstop=async()=>{
+    const blob=new Blob(s.chunks,{type:s.recorder.mimeType||"audio/webm"});
+    const stored=blob.size>0?await memoDB.put(id,blob):false;
+    try{s.stream?.getTracks().forEach(t=>t.stop());}catch{}
+    try{s.audioCtx?.close();}catch{}
+    activeMemoSession=null;
+    await saveRecord(stored);
+   };
+   try{s.recorder.stop();}catch{activeMemoSession=null;await saveRecord(false);}
+  }else{
+   try{s.stream?.getTracks().forEach(t=>t.stop());}catch{}
+   try{s.audioCtx?.close();}catch{}
+   activeMemoSession=null;
+   await saveRecord(false);
+  }
  };
  renderMemos();
+}
+
+function applyDeviceProfile(v){
+ const phone=$("phone");if(!phone)return;
+ phone.classList.toggle("se-device",v==="iphone-se");
+ phone.classList.toggle("ipad-device",v==="ipad");
+ phone.classList.toggle("watch-device",v==="apple-watch");
+ const select=$("deviceSelect");
+ const opt=[...select.options].find(o=>o.value===v);
+ $("deviceCaption").textContent=opt?opt.textContent:"iPhone 16 Pro";
+ window.isiplayRefreshHomeLayout?.();
 }
 
 function toggleCC(){if(locked)return;cc.classList.toggle("hidden");$("screenState").textContent=cc.classList.contains("hidden")?(currentApp||"Home"):"Control Center";}
 $("unlockBtn").addEventListener("click",simulateFaceIDUnlock);$("homeIndicator").addEventListener("click",()=>currentApp?showHome():showLock());$("appBack").addEventListener("click",showHome);$("appClose").addEventListener("click",showHome);$("ccDone").addEventListener("click",()=>{cc.classList.add("hidden");$("screenState").textContent="Home";});
 $("appGrid").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});$("homeScreen").addEventListener("click",e=>{const b=e.target.closest("[data-app]");if(b)openApp(b.dataset.app);});
 $("cameraShortcut").addEventListener("click",()=>{showHome();openApp("camera");});$("flashlightBtn").addEventListener("click",e=>e.currentTarget.style.background="#f6d76c");
-$("deviceSelect").addEventListener("change",e=>{const v=e.target.value;$("deviceCaption").textContent=e.target.selectedOptions[0].textContent;$("phone").classList.toggle("se-device",v==="iphone-se");$("phone").classList.toggle("ipad-device",v==="ipad");$("phone").classList.toggle("watch-device",v==="apple-watch");storage.set("device",v);$("simStatus").textContent="Device changed to "+e.target.selectedOptions[0].textContent;});
+$("deviceSelect").addEventListener("change",e=>{const v=e.target.value;applyDeviceProfile(v);storage.set("device",v);$("simStatus").textContent="Device changed to "+e.target.selectedOptions[0].textContent;});
 $("versionSelect").addEventListener("change",e=>{$("versionCaption").textContent=e.target.value;$("simStatus").textContent="Interface profile: "+e.target.value;});
 $("restartBtn").addEventListener("click",()=>{showLock();$("simStatus").textContent="Simulator restarted";});
 document.querySelectorAll(".cc-tile").forEach(b=>b.addEventListener("click",()=>b.classList.toggle("active")));
@@ -210,9 +498,7 @@ if (savedDevice && [...$("deviceSelect").options].some(o => o.value === savedDev
 if (savedVersion && [...$("versionSelect").options].some(o => o.value === savedVersion)) $("versionSelect").value = savedVersion;
 $("deviceCaption").textContent = $("deviceSelect").selectedOptions[0].textContent;
 $("versionCaption").textContent = $("versionSelect").value;
-$("phone").classList.toggle("se-device", $("deviceSelect").value === "iphone-se");
-$("phone").classList.toggle("ipad-device", $("deviceSelect").value === "ipad");
-$("phone").classList.toggle("watch-device", $("deviceSelect").value === "apple-watch");
+applyDeviceProfile($("deviceSelect").value);
 const originalOpenApp = openApp;
 openApp = function(name) {
   originalOpenApp(name);
@@ -520,7 +806,44 @@ function renderMusic(){
     content.querySelectorAll("[data-track]").forEach(button=>button.addEventListener("click",()=>{index=Number(button.dataset.track);elapsed=0;playing=true;save();draw();}));
     content.querySelector(".music-progress").addEventListener("input",event=>{elapsed=Number(event.target.value);content.querySelector(".music-elapsed").textContent=timeLabel(elapsed);storage.set("music-time",String(elapsed));});
     content.querySelector(".music-volume input").addEventListener("input",event=>{storage.set("music-volume",event.target.value);content.querySelector(".music-volume span").textContent=event.target.value+"%";});
+    syncMusicIsland();
   };
+  function syncMusicIsland(){
+    if(!window.isiplayIsland)return;
+    if(!playing){window.isiplayIsland.clear("music");return;}
+    const t=track();
+    window.isiplayIsland.set("music",{
+      title:t.title,
+      subtitle:t.artist,
+      compactText:timeLabel(elapsed),
+      app:"music",
+      actions:[
+        {id:"prev",label:"|◀"},
+        {id:"toggle",label:"Pause",primary:true},
+        {id:"next",label:"▶|"}
+      ],
+      onAction(act){
+        if(act==="toggle"){
+          const next=storage.get("music-playing","0")!=="1";
+          storage.set("music-playing",next?"1":"0");
+          if(musicTick){clearInterval(musicTick);musicTick=null;}
+          if(!next)window.isiplayIsland.clear("music");
+          if(currentApp==="music")renderMusic();
+        }else if(act==="next"||act==="prev"){
+          const curIdx=Math.max(0,Math.min(musicTracks.length-1,Number(storage.get("music-track","0"))||0));
+          const nextIdx=(curIdx+(act==="next"?1:-1)+musicTracks.length)%musicTracks.length;
+          storage.set("music-track",String(nextIdx));
+          storage.set("music-time","0");
+          storage.set("music-playing","1");
+          if(currentApp==="music")renderMusic();
+          else{
+            const nt=musicTracks[nextIdx];
+            window.isiplayIsland.set("music",{title:nt.title,subtitle:nt.artist,compactText:"0:00",app:"music",actions:[{id:"prev",label:"|◀"},{id:"toggle",label:"Pause",primary:true},{id:"next",label:"▶|"}],onAction:this.onAction});
+          }
+        }
+      }
+    });
+  }
   function save(){storage.set("music-track",String(index));storage.set("music-time",String(elapsed));storage.set("music-playing",playing?"1":"0");}
   function changeTrack(direction){
     if(shuffle){let next=index;while(next===index&&musicTracks.length>1)next=Math.floor(Math.random()*musicTracks.length);index=next;}
@@ -537,6 +860,7 @@ function renderMusic(){
       storage.set("music-time",String(elapsed));
       const range=content.querySelector(".music-progress"),label=content.querySelector(".music-elapsed");
       if(range)range.value=elapsed;if(label)label.textContent=timeLabel(elapsed);
+      if(playing)syncMusicIsland();
     },1000);
   }
 }
@@ -574,7 +898,7 @@ function renderSettingsPage(page){
     content.querySelectorAll("[data-setting]").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.setting,def=key==="wifi"||key==="bluetooth"?"On":"Off",next=storage.get(key,def)==="On"?"Off":"On";storage.set(key,next);button.querySelector(".settings-switch").textContent=next;button.querySelector(".settings-switch").setAttribute("aria-pressed",String(next==="On"));syncControlCenter();}));
   }else if(page==="general"){
     content.innerHTML=back+'<h3 class="settings-heading">Device</h3><div class="settings-row"><span>Model</span><span>'+$("deviceSelect").selectedOptions[0].textContent+'</span></div><div class="settings-row"><span>Interface profile</span><span>'+$("versionSelect").value+'</span></div><div class="settings-row"><span>Storage</span><span>Browser local storage</span></div><button type="button" class="settings-reset">Reset simulator preferences</button>';
-    content.querySelector(".settings-reset").addEventListener("click",()=>{if(!confirm("Reset simulator preferences on this browser?"))return;["device","version","wallpaper","theme","brightness","airplane","wifi","bluetooth","focus","icon-order"].forEach(key=>{try{localStorage.removeItem("isiplay:"+key);}catch{}});$("deviceSelect").value="iphone-16-pro";$("versionSelect").value="iOS 18";$("deviceCaption").textContent=$("deviceSelect").selectedOptions[0].textContent;$("versionCaption").textContent=$("versionSelect").value;$("phone").classList.remove("se-device");applyWallpaper("aurora");applyAppTheme();applyBrightness();syncControlCenter();renderSettingsPage("general");simulatorToast("Preferences reset");});
+    content.querySelector(".settings-reset").addEventListener("click",()=>{const doReset=()=>{["device","version","wallpaper","theme","brightness","airplane","wifi","bluetooth","focus","icon-order"].forEach(key=>{try{localStorage.removeItem("isiplay:"+key);}catch{}});$("deviceSelect").value="iphone-16-pro";$("versionSelect").value="iOS 18";$("versionCaption").textContent=$("versionSelect").value;applyDeviceProfile("iphone-16-pro");applyWallpaper("aurora");applyAppTheme();applyBrightness();syncControlCenter();renderSettingsPage("general");simulatorToast("Preferences reset");};if(window.isiplaySheets?.openConfirm){window.isiplaySheets.openConfirm({title:"Reset Preferences",body:"Restore device, wallpaper, theme, and connectivity defaults on this browser?",confirmLabel:"Reset",destructive:true,onConfirm:doReset});}else{doReset();}});
   }else if(page==="privacy"){
     const permissions=[["camera-demo","Camera demo","Allows the simulated Camera app to create sample images."],["notifications-demo","Simulator notifications","Allows local demo activity to appear in Notification Center."]];
     content.innerHTML=back+'<p>Privacy controls below affect simulated features only. The browser may still ask for its own permissions separately.</p>'+permissions.map(([key,label,desc])=>'<div class="settings-row privacy-row"><span><b>'+label+'</b><small>'+desc+'</small></span><button type="button" class="settings-switch" data-setting="'+key+'" aria-pressed="'+(storage.get(key,"On")==="On")+'">'+storage.get(key,"On")+'</button></div>').join("");
@@ -706,7 +1030,7 @@ renderCalendar=function(){
   const homeRoot=$("homeScreen"),appRoot=$("appGrid"),widgetRoot=homeRoot.querySelector(".widgets");
   if(!homeRoot||!appRoot||!widgetRoot)return;
   let editing=false,activePage=0;
-  const pageSize=8;
+  const getPageSize=()=>{const p=$("phone");if(p?.classList.contains("ipad-device"))return 15;if(p?.classList.contains("watch-device"))return 9;return 8;};
   const toolbar=document.createElement("div");
   toolbar.className="home-edit-toolbar";
   toolbar.innerHTML='<span class="home-page-title">Home Screen</span><button type="button" class="home-edit-toggle">Edit</button>';
@@ -752,6 +1076,7 @@ renderCalendar=function(){
     const existing=[...appRoot.querySelectorAll(".app-page")];
     existing.forEach(page=>page.remove());
     icons.forEach(icon=>icon.remove());
+    const pageSize=getPageSize();
     const pages=[];
     for(let i=0;i<icons.length;i+=pageSize){
       const page=document.createElement("div");page.className="app-page";
@@ -768,7 +1093,8 @@ renderCalendar=function(){
     pageNav.querySelector(".home-page-next").disabled=activePage===pages.length-1;
     decorateIcons();
   }
-  window.isiplayChangeHomePage=function(delta){activePage=Math.max(0,Math.min(Math.ceil(getIcons().length/pageSize)-1,activePage+delta));renderPages();};
+  window.isiplayRefreshHomeLayout=renderPages;
+  window.isiplayChangeHomePage=function(delta){const pageSize=getPageSize();activePage=Math.max(0,Math.min(Math.ceil(getIcons().length/pageSize)-1,activePage+delta));renderPages();};
   function setEditing(value){
     editing=value;homeRoot.classList.toggle("home-editing",editing);
     toolbar.querySelector(".home-edit-toggle").textContent=editing?"Done":"Edit";
@@ -783,14 +1109,14 @@ renderCalendar=function(){
     if(index<0||target<0||target>=icons.length)return;
     [icons[index],icons[target]]=[icons[target],icons[index]];
     icons.forEach((el,i)=>appRoot.appendChild(el));
-    activePage=Math.floor(target/pageSize);saveOrder();renderPages();
+    activePage=Math.floor(target/getPageSize());saveOrder();renderPages();
   }
   toolbar.querySelector(".home-edit-toggle").addEventListener("click",()=>setEditing(!editing));
   pageNav.addEventListener("click",event=>{
     const dot=event.target.closest("[data-page-index]");
     if(dot){activePage=Number(dot.dataset.pageIndex);renderPages();return;}
     if(event.target.closest(".home-page-prev"))activePage=Math.max(0,activePage-1);
-    if(event.target.closest(".home-page-next"))activePage=Math.min(Math.ceil(getIcons().length/pageSize)-1,activePage+1);
+    if(event.target.closest(".home-page-next"))activePage=Math.min(Math.ceil(getIcons().length/getPageSize())-1,activePage+1);
     renderPages();
   });
   appRoot.addEventListener("click",event=>{
@@ -985,6 +1311,69 @@ function islandMusicState() {
   return { track: musicTracks[index], playing: storage.get("music-playing", "0") === "1", index };
 }
 function syncDynamicIsland() {
+  if (window.isiplayIsland) {
+    if (islandCallState === "incoming") {
+      window.isiplayIsland.set("call", {
+        title: islandCallNumber,
+        subtitle: "Incoming call · Demo",
+        compactText: "Call",
+        app: "phone",
+        hideOpen: true,
+        actions: [
+          { id: "decline", label: "Decline", danger: true },
+          { id: "accept", label: "Accept", primary: true }
+        ],
+        onAction: act => { if (act === "accept") startIslandCall(); else if (act === "decline") endIslandCall(); }
+      });
+    } else if (islandCallState === "active") {
+      const mins = String(Math.floor(islandCallSeconds / 60)).padStart(2, "0");
+      const secs = String(islandCallSeconds % 60).padStart(2, "0");
+      window.isiplayIsland.set("call", {
+        title: islandCallNumber,
+        subtitle: "Call in progress",
+        compactText: mins + ":" + secs,
+        app: "phone",
+        hideOpen: true,
+        actions: [{ id: "end", label: "End", danger: true }],
+        onAction: act => { if (act === "end") endIslandCall(); }
+      });
+    } else {
+      window.isiplayIsland.clear("call");
+    }
+    const music = islandMusicState();
+    if (music.playing) {
+      window.isiplayIsland.set("music", {
+        title: music.track.title,
+        subtitle: music.track.artist,
+        compactText: Math.floor((Number(storage.get("music-time", "0")) || 0) / 60) + ":" + String((Number(storage.get("music-time", "0")) || 0) % 60).padStart(2, "0"),
+        app: "music",
+        actions: [
+          { id: "prev", label: "|◀" },
+          { id: "toggle", label: "Pause", primary: true },
+          { id: "next", label: "▶|" }
+        ],
+        onAction: act => {
+          if (act === "toggle") {
+            const next = storage.get("music-playing", "0") !== "1";
+            storage.set("music-playing", next ? "1" : "0");
+            if (currentApp === "music") renderMusic();
+            else syncDynamicIsland();
+          } else if (act === "next" || act === "prev") {
+            const cur = islandMusicState();
+            const nextIdx = (cur.index + (act === "next" ? 1 : -1) + musicTracks.length) % musicTracks.length;
+            storage.set("music-track", String(nextIdx));
+            storage.set("music-time", "0");
+            storage.set("music-playing", "1");
+            if (currentApp === "music") renderMusic();
+            else syncDynamicIsland();
+          }
+        }
+      });
+    } else {
+      window.isiplayIsland.clear("music");
+    }
+    return;
+  }
   if (!dynamicIsland) return;
   const music = islandMusicState();
   const hasMusic = music.playing;
@@ -1033,6 +1422,7 @@ function endIslandCall() {
 }
 if (dynamicIsland) {
   dynamicIsland.addEventListener("click", event => {
+    if (window.isiplayIsland) return;
     const action = event.target.closest("[data-island-action]")?.dataset.islandAction;
     if (action === "accept") { startIslandCall(); return; }
     if (action === "decline" || action === "end") { endIslandCall(); return; }
@@ -1057,6 +1447,7 @@ if (dynamicIsland) {
     if (!event.target.closest("button")) { islandExpanded = !islandExpanded; syncDynamicIsland(); }
   });
   dynamicIsland.addEventListener("keydown", event => {
+    if (window.isiplayIsland) return;
     if (event.key === "Enter" || event.key === " ") {
       if (event.target === dynamicIsland) { event.preventDefault(); islandExpanded = !islandExpanded; syncDynamicIsland(); }
     }
@@ -1341,13 +1732,18 @@ function cancelFaceID() {
   homeTools.addEventListener("click",e=>{
     const size=e.target.closest("[data-home-size]");if(size){storage.set("home-icon-size",size.dataset.homeSize);applyHomeAppearance();return;}
     if(e.target.closest("[data-home-folder]")){
-      const name=prompt("Folder name","New Folder");if(!name||!name.trim())return;
       const available=[...$("appGrid").querySelectorAll(".app-icon[data-app]")].map(el=>el.dataset.app).filter(id=>id!=="assistant");
-      const picked=prompt("Add app IDs separated by commas (available: "+available.join(", ")+")","messages,photos");
-      const members=(picked||"").split(",").map(x=>x.trim()).filter(id=>available.includes(id));
-      const folder={id:"folder-"+Date.now().toString(36),name:name.trim(),apps:members};
-      const folders=readSavedList("home-folders");folders.push(folder);storage.set("home-folders",JSON.stringify(folders));
-      createHomeFolder(folder);simulatorToast("Folder created");
+      const unique=[...new Set(available)].map(id=>({id,label:appData[id]?.title||id}));
+      if(window.isiplaySheets?.openFolderCreator){
+        window.isiplaySheets.openFolderCreator({
+          availableApps:unique,
+          onCreate:({name,apps})=>{
+            const folder={id:"folder-"+Date.now().toString(36),name,apps};
+            const folders=readSavedList("home-folders");folders.push(folder);storage.set("home-folders",JSON.stringify(folders));
+            createHomeFolder(folder);simulatorToast("Folder created");
+          }
+        });
+      }
     }
   });
   applyHomeAppearance();
