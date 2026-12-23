@@ -153,6 +153,7 @@
 
   function closeAuthOverlay(){
     if(authTimer){clearTimeout(authTimer);authTimer=0;}
+    if(authRaf){cancelAnimationFrame(authRaf);authRaf=0;}
     if(authOverlay){
       const node=authOverlay;
       authOverlay=null;
@@ -161,13 +162,15 @@
     }
   }
 
+  let authRaf=0;
+
   function completeUnlock(){
     window.isiplayHaptics?.unlock?.();
     if(authTimer){clearTimeout(authTimer);authTimer=0;}
     authTimer=setTimeout(()=>{
       closeAuthOverlay();
       if(typeof showHome==="function")showHome();
-    },420);
+    },560);
   }
 
   function openTouchID(){
@@ -176,6 +179,7 @@
     closeAuthOverlay();
     if(typeof cancelFaceID==="function")cancelFaceID();
 
+    const CIRC=2*Math.PI*44;
     const overlay=document.createElement("div");
     overlay.className="lock-bio-overlay";
     overlay.id="lockTouchIDSheet";
@@ -183,47 +187,88 @@
     overlay.setAttribute("aria-modal","true");
     overlay.setAttribute("aria-label","Touch ID unlock");
     overlay.innerHTML=
-      '<div class="lock-bio-card">'+
-        '<button type="button" class="touchid-sensor" data-touch-sensor aria-label="Press or tap Touch ID fingerprint sensor">'+
-          '<svg viewBox="0 0 64 64" aria-hidden="true">'+
-            '<path class="fp-ring r1" d="M22 14a16 16 0 0 1 20 0"/>'+
-            '<path class="fp-ring r2" d="M14 27a18 18 0 0 1 36 0c0 9-2 17-7 23"/>'+
-            '<path class="fp-ring r3" d="M20 28a12 12 0 0 1 24 0c0 8-2 15-6 21"/>'+
-            '<path class="fp-ring r4" d="M26 29a6 6 0 0 1 12 0c0 7-1.5 13-5 19"/>'+
-            '<path class="fp-ring r5" d="M32 29c0 6-1 11-3.5 16"/>'+
-            '<path class="fp-ring r6" d="M18 39a28 28 0 0 1-3 9"/>'+
+      '<div class="lock-bio-card touchid-card">'+
+        '<button type="button" class="touchid-sensor" data-touch-sensor aria-label="Tap or hold Touch ID fingerprint sensor">'+
+          '<svg class="touchid-progress-svg" viewBox="0 0 96 96" aria-hidden="true">'+
+            '<circle class="touchid-prog-bg" cx="48" cy="48" r="44"/>'+
+            '<circle class="touchid-prog-arc" id="touchIdArc" cx="48" cy="48" r="44" style="stroke-dasharray:'+CIRC.toFixed(2)+';stroke-dashoffset:'+CIRC.toFixed(2)+'"/>'+
           '</svg>'+
-          '<span class="touchid-scan-ring" aria-hidden="true"></span>'+
+          '<svg class="fp-svg" viewBox="0 0 64 64" aria-hidden="true">'+
+            '<path class="fp-ring r1" d="M18 17a20 20 0 0 1 28 0"/>'+
+            '<path class="fp-ring r2" d="M12 29a20 20 0 0 1 40 0c0 7-1.2 14-4.5 20"/>'+
+            '<path class="fp-ring r3" d="M17 29a15 15 0 0 1 30 0c0 9-2.2 16-7.5 22"/>'+
+            '<path class="fp-ring r4" d="M22 29a10 10 0 0 1 20 0c0 8-2 15-6 20"/>'+
+            '<path class="fp-ring r5" d="M27 29a5 5 0 0 1 10 0c0 7-1.4 13-4.6 18"/>'+
+            '<path class="fp-ring r6" d="M32 29c0 5-.8 9.5-2.6 13.5"/>'+
+            '<path class="fp-ring r7" d="M14.5 39a28 28 0 0 1-2.5 8"/>'+
+          '</svg>'+
+          '<svg class="touchid-check-svg" viewBox="0 0 64 64" aria-hidden="true">'+
+            '<path d="M16 33.5 27.5 45 48.5 21"/>'+
+          '</svg>'+
+          '<span class="touchid-beam" aria-hidden="true"></span>'+
+          '<span class="touchid-ripple" aria-hidden="true"></span>'+
         '</button>'+
+        '<div class="touchid-pct-pill" id="touchIdPct">Ready</div>'+
         '<strong class="lock-bio-title" id="touchIdStatus">Touch ID</strong>'+
-        '<small class="lock-bio-sub" id="touchIdSub">Tap or hold the fingerprint sensor</small>'+
+        '<small class="lock-bio-sub" id="touchIdSub">Tap or hold the fingerprint sensor to scan</small>'+
         '<div class="lock-bio-actions">'+
           '<button type="button" class="lock-bio-alt" data-switch-passcode>Use Passcode</button>'+
           '<button type="button" class="lock-bio-cancel" data-bio-cancel>Cancel</button>'+
         '</div>'+
       '</div>';
 
-    let scanning=false;
+    let stage="idle";
     const sensor=overlay.querySelector("[data-touch-sensor]");
+    const arc=overlay.querySelector("#touchIdArc");
+    const pctEl=overlay.querySelector("#touchIdPct");
     const status=overlay.querySelector("#touchIdStatus");
     const sub=overlay.querySelector("#touchIdSub");
+    const reduceMotion=!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
     function startScan(){
-      if(scanning)return;
-      scanning=true;
+      if(stage!=="idle")return;
+      stage="scanning";
       window.isiplayHaptics?.tap?.();
       sensor.classList.add("scanning");
-      status.textContent="Scanning…";
-      sub.textContent="Reading fingerprint pattern";
-      const delay=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?220:780;
-      authTimer=setTimeout(()=>{
-        if(!overlay.isConnected)return;
-        sensor.classList.remove("scanning");
-        sensor.classList.add("matched");
-        status.textContent="Touch ID matched";
-        sub.textContent="Unlocking iPhone…";
-        completeUnlock();
-      },delay);
+      status.textContent="Scanning fingerprint…";
+      sub.textContent="Keep steady while ridges are mapped";
+
+      const duration=reduceMotion?260:1100;
+      const startAt=performance.now();
+      let announcedVerify=false;
+
+      function tick(now){
+        if(!overlay.isConnected||stage==="matched")return;
+        const t=Math.min(1,(now-startAt)/duration);
+        const eased=1-Math.pow(1-t,2.2);
+        const pct=Math.round(eased*100);
+        if(arc)arc.style.strokeDashoffset=(CIRC*(1-eased)).toFixed(2);
+        if(pctEl)pctEl.textContent=pct+"%";
+
+        if(eased>=0.65&&!announcedVerify){
+          announcedVerify=true;
+          stage="verifying";
+          sensor.classList.add("verifying");
+          status.textContent="Verifying identity…";
+          sub.textContent="Matching biometric print";
+          window.isiplayHaptics?.tap?.();
+        }
+
+        if(t<1){
+          authRaf=requestAnimationFrame(tick);
+        }else{
+          stage="matched";
+          authRaf=0;
+          sensor.classList.remove("scanning","verifying");
+          sensor.classList.add("matched");
+          if(pctEl){pctEl.textContent="✓ Verified";pctEl.classList.add("verified");}
+          status.textContent="Touch ID verified";
+          sub.textContent="Identity confirmed · Unlocking…";
+          completeUnlock();
+        }
+      }
+
+      authRaf=requestAnimationFrame(tick);
     }
 
     sensor.addEventListener("pointerdown",startScan);

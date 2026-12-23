@@ -1916,5 +1916,42 @@
 .gh-run-score strong{font-size:12.5px}
 .gh-new-badge{font-size:7.5px;font-weight:800;padding:2px 5px;border-radius:999px;background:#30d158;color:#05260e;letter-spacing:.4px}
 
+/* Upgraded Touch ID Fingerprint Scan Graphic & Validation Sequence */
+.touchid-sensor{width:96px!important;height:96px!important;overflow:visible!important}
+.touchid-progress-svg{position:absolute;inset:0;width:100%!important;height:100%!important;transform:rotate(-90deg);pointer-events:none}
+.touchid-prog-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:3}
+.touchid-prog-arc{fill:none;stroke:#ff5a52;stroke-width:3.2;stroke-linecap:round;transition:stroke .22s ease}
+.touchid-sensor.verifying .touchid-prog-arc{stroke:#45e3ff}
+.touchid-sensor.matched .touchid-prog-arc{stroke:#30d158}
+
+.fp-svg{position:relative;z-index:2;width:54px;height:54px;transition:opacity .22s ease,transform .24s ease}
+.touchid-sensor.verifying .fp-ring{stroke:#67e8f9;opacity:.95}
+.touchid-sensor.scanning .fp-ring.r7{animation-delay:.46s}
+.touchid-sensor.matched .fp-svg{opacity:0;transform:scale(.68)}
+
+.touchid-check-svg{position:absolute;z-index:3;width:50px;height:50px;pointer-events:none;opacity:0;transform:scale(.65);transition:opacity .24s ease,transform .3s cubic-bezier(.18,1.35,.32,1)}
+.touchid-check-svg path{fill:none;stroke:#30d158;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.touchid-sensor.matched .touchid-check-svg{opacity:1;transform:scale(1)}
+.touchid-sensor.matched .touchid-check-svg path{animation:touchid-check-draw .36s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes touchid-check-draw{to{stroke-dashoffset:0}}
+
+.touchid-beam{position:absolute;left:18px;right:18px;top:22px;height:2.5px;border-radius:999px;background:linear-gradient(90deg,transparent,#ff6b6b,#ffd2c9,#ff6b6b,transparent);box-shadow:0 0 12px rgba(255,90,82,.95);opacity:0;pointer-events:none;z-index:4}
+.touchid-sensor.scanning .touchid-beam{opacity:1;animation:touchid-beam-sweep .82s ease-in-out infinite alternate}
+.touchid-sensor.verifying .touchid-beam{background:linear-gradient(90deg,transparent,#38bdf8,#e0f7ff,#38bdf8,transparent);box-shadow:0 0 14px rgba(56,189,248,.95)}
+@keyframes touchid-beam-sweep{from{transform:translateY(0)}to{transform:translateY(49px)}}
+
+.touchid-ripple{position:absolute;inset:-2px;border-radius:50%;border:2px solid #30d158;opacity:0;pointer-events:none}
+.touchid-sensor.matched .touchid-ripple{animation:touchid-ripple-out .55s cubic-bezier(.16,.84,.44,1) forwards}
+@keyframes touchid-ripple-out{0%{opacity:.9;transform:scale(.95)}100%{opacity:0;transform:scale(1.42)}}
+
+.touchid-pct-pill{font-size:10px;font-weight:700;letter-spacing:.3px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#dce4f5;font-variant-numeric:tabular-nums;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.touchid-pct-pill.verified{background:rgba(48,209,88,.2);border-color:rgba(48,209,88,.55);color:#7ef29d}
+
+@media (prefers-reduced-motion:reduce){
+  .touchid-sensor.scanning .touchid-beam,.touchid-sensor.matched .touchid-ripple,.touchid-sensor.matched .touchid-check-svg path{animation:none!important}
+  .touchid-sensor.matched .touchid-check-svg path{stroke-dashoffset:0}
+}
+
+
 
 
