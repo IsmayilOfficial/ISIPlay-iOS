@@ -163,6 +163,44 @@
   }
 
   let authRaf=0;
+  let bioAudioCtx=null;
+
+  function primeBioAudio(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!bioAudioCtx)bioAudioCtx=new AC();
+      if(bioAudioCtx.state==="suspended")bioAudioCtx.resume().catch(()=>{});
+    }catch{}
+  }
+
+  function playBiometricChime(){
+    try{
+      if(window.isiplayMusic?.getState?.()?.muted)return;
+      primeBioAudio();
+      const ctx=bioAudioCtx;
+      if(!ctx)return;
+      const now=ctx.currentTime;
+      const notes=[
+        {freq:659.25,type:"sine",start:0,dur:0.26,gain:0.13},
+        {freq:987.77,type:"sine",start:0.065,dur:0.34,gain:0.15},
+        {freq:1318.51,type:"triangle",start:0.065,dur:0.22,gain:0.045}
+      ];
+      notes.forEach(n=>{
+        const osc=ctx.createOscillator();
+        const g=ctx.createGain();
+        osc.type=n.type;
+        osc.frequency.setValueAtTime(n.freq,now+n.start);
+        g.gain.setValueAtTime(0.0001,now+n.start);
+        g.gain.exponentialRampToValueAtTime(n.gain,now+n.start+0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001,now+n.start+n.dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now+n.start);
+        osc.stop(now+n.start+n.dur+0.03);
+      });
+    }catch{}
+  }
 
   function completeUnlock(){
     window.isiplayHaptics?.unlock?.();
@@ -228,6 +266,7 @@
     function startScan(){
       if(stage!=="idle")return;
       stage="scanning";
+      primeBioAudio();
       window.isiplayHaptics?.tap?.();
       sensor.classList.add("scanning");
       status.textContent="Scanning fingerprint…";
@@ -264,6 +303,7 @@
           if(pctEl){pctEl.textContent="✓ Verified";pctEl.classList.add("verified");}
           status.textContent="Touch ID verified";
           sub.textContent="Identity confirmed · Unlocking…";
+          playBiometricChime();
           completeUnlock();
         }
       }
